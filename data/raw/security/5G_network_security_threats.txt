@@ -1,0 +1,81 @@
+TITLE: 5G Security Threats, Vulnerabilities and Mitigations
+SOURCE: ENISA 5G Threat Landscape, 3GPP TR 33.926, GSMA FS.40
+DOMAIN: 5G Security Threats
+════════════════════════════════════════════════════════════════
+
+1. THREAT LANDSCAPE OVERVIEW
+
+5G security threats span multiple domains:
+  A. Radio Access Network threats
+  B. Core Network threats
+  C. Roaming and Inter-PLMN threats
+  D. Management Plane threats
+  E. Supply Chain threats
+
+2. RADIO ACCESS NETWORK THREATS
+
+2.1 IMSI/SUPI Catching
+  Threat: Rogue gNB or IMSI catcher intercepts unprotected subscriber ID
+  Mitigation (5G): SUCI encryption — SUPI never sent in cleartext.
+  Residual: SUCI includes Home Network Identifier → PLMN leakage possible
+
+2.2 Downgrade Attacks
+  Threat: Force UE to connect to LTE/3G (less secure)
+  Mitigation: UE security policies, network reject forged downgrade
+  Residual: Some UEs may still accept 2G/3G connections
+
+2.3 Rogue Base Station (RBS)
+  Threat: Fake gNB intercepts UE, man-in-the-middle
+  Mitigation: Mutual authentication (5G-AKA), gNB authenticated by AMF
+  Limitation: Physical layer attacks possible before NAS authentication
+
+2.4 Denial of Service — Radio
+  Threat: Jamming, RACH flooding, RRC spam
+  Mitigation: Rate limiting at gNB, anomaly detection (NWDAF)
+  Residual: Jamming is physical-layer and cannot be fully mitigated
+
+3. CORE NETWORK THREATS
+
+3.1 SBI (Service-Based Interface) Attacks
+  Threat: Unauthorized NF accessing Nudm, Nsmf, etc.
+  Mitigation: OAuth 2.0 tokens (NRF issues access tokens), TLS mutual auth
+  Implementation gap: Some operators disable OAuth for performance
+
+3.2 SMF/UPF Manipulation
+  Threat: Unauthorized N4 PFCP modification → traffic redirection
+  Mitigation: N4 authentication (certificates), integrity protection
+
+3.3 NRF Poisoning
+  Threat: Malicious NF registers false service profiles
+  Mitigation: NF registration authentication, certificate-based NF identity
+
+4. INTER-PLMN / ROAMING THREATS
+
+4.1 GTP-C Diameter → PFCP/SBI Attacks
+  Legacy 4G roaming uses Diameter/GTP-C which has well-known vulnerabilities.
+  5G roaming uses SBI over SEPP (Security Edge Protection Proxy).
+
+4.2 SEPP Protection
+  SEPP encrypts inter-PLMN SBI traffic (N32 interface):
+  N32-f (Forwarding): authenticated and encrypted
+  N32-c (Control): TLS 1.2/1.3 between SEPPs
+  Topology hiding: internal NF addresses not exposed to roaming partner
+
+4.3 IPX Intermediary Trust
+  Issue: IPX (IP Exchange) operators in roaming path may modify messages
+  Mitigation: JOSE (JSON Object Signing and Encryption) per-element signing
+
+5. SLICE SECURITY
+
+Slice isolation failures:
+  Threat: Tenant A accesses Tenant B's NF APIs or traffic
+  Mitigation:
+    - RBAC (Role-Based Access Control) in SBI
+    - Dedicated NF instances per slice (not shared)
+    - Separate IP addressing per slice in UPF
+
+6. AI/ML SECURITY (5G-Advanced)
+
+As AI/ML integrated into RAN/Core (Rel-18+):
+  New threats: Adversarial inputs to channel estimators, model poisoning
+  Mitigations: Federated learning with differential privacy, model signing

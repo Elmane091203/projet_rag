@@ -1,0 +1,93 @@
+TITLE: NB-IoT and eMTC (LTE-M) — Narrowband IoT for 5G Era
+SOURCE: 3GPP TS 36.300, TS 36.321, TS 45.820, Release 13-17
+DOMAIN: IoT Telecommunications
+════════════════════════════════════════════════════════════════
+
+1. IoT CATEGORIES IN 3GPP
+
+Category M1 (eMTC / LTE-M):
+  Bandwidth: 1.4 MHz (6 RBs)
+  Max throughput: 1 Mbps DL, 1 Mbps UL
+  Max transmit power: 23 dBm (class 3) or 20 dBm (class 5)
+  VoLTE: supported (eMTC voice)
+  Mobility: full handover support
+  Target: wearables, asset trackers, voice IoT
+
+Category NB1 (NB-IoT):
+  Bandwidth: 180 kHz (1 RB)
+  Max throughput: ~250 kbps DL, ~250 kbps UL
+  Max transmit power: 23 dBm (class 3)
+  VoLTE: not supported (data only)
+  Mobility: cell reselection (limited, no active HO)
+  Target: smart meters, sensors, agriculture, building automation
+
+2. NB-IoT DEPLOYMENT MODES
+
+In-band: NB-IoT occupies 1 PRB within LTE carrier
+Guard-band: NB-IoT in LTE guard bands (unused edges)
+Standalone: Dedicated NB-IoT carrier (GSM refarming)
+
+Most common: In-band deployment → no new spectrum needed
+
+3. COVERAGE ENHANCEMENT (CE MODE)
+
+Standard coverage: MCL = 144 dB (same as LTE)
+CE Mode A: +10 dB → MCL = 154 dB (repetitions: 2-32)
+CE Mode B: +20 dB → MCL = 164 dB (repetitions: up to 2048)
+
+164 dB MCL enables:
+  - Deep indoor (basement, underground)
+  - 10km rural coverage
+  - Underground utilities, sewers
+
+Tradeoff: +20 dB coverage → latency increases to seconds-minutes
+Acceptable for smart meters: report every 15 min, latency irrelevant
+
+4. POWER CONSUMPTION AND BATTERY LIFE
+
+NB-IoT PSM (Power Saving Mode):
+  Device sleeps for hours-days between transmissions
+  Active time: <1 second per message
+  Sleep current: 1-5 μA
+
+eDRX (Extended Discontinuous Reception):
+  UE wakes periodically to check for DL (up to 10490s period = ~3 hours)
+  Balance between reachability and power saving
+
+Target battery life: 10 years (AA batteries, 1 message/day)
+Achieved in commercial deployments: 8-12 years typical
+
+5. NB-IoT IN 5G SYSTEM
+
+3GPP Release 15: NB-IoT anchored in 5GC possible
+3GPP Release 17: NB-IoT/eMTC enhancements for 5G NTN (satellite)
+
+Integration path:
+  - NB-IoT continues on LTE radio for years
+  - NB-IoT devices connect to 5GC via interworking
+  - 5G NR RedCap (Release 17) eventual successor:
+    * 1-20 MHz bandwidth, single RX antenna
+    * Lower cost than full 5G NR UE
+    * Target: industrial sensors, wearables, video surveillance
+
+6. NB-IoT USE CASES AND KPIs
+
+Smart Metering:
+  Message size: 50-200 bytes per report
+  Frequency: every 15 min to 24 hours
+  Battery: 10+ years
+  Deployment: In buildings, basement utilities
+
+Smart Agriculture:
+  Soil moisture, temperature, GPS location
+  1-8 messages/hour
+  Solar powered possible (NB-IoT low consumption)
+
+Asset Tracking:
+  Geo-location (GPS or network-based: OTDOA, E-CID)
+  Tamper detection
+  Battery: 2-5 years (daily reports)
+
+Livestock Monitoring:
+  Body temperature, movement
+  Low data rate, wide area coverage needed

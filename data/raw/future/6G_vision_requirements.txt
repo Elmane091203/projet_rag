@@ -1,0 +1,101 @@
+TITLE: 6G Vision, Use Cases and Technical Requirements (IMT-2030)
+SOURCE: ITU-R IMT-2030 Framework, Samsung 6G White Paper, Nokia Bell Labs
+DOMAIN: 6G Future Networks
+════════════════════════════════════════════════════════════════
+
+1. 6G TIMELINE
+
+2020: Research phase begins (Samsung, Nokia, Huawei, Ericsson papers)
+2021: European 6G Flagship (Hexa-X project launched)
+2022: ITU-R WP5D starts IMT-2030 framework
+2023: ITU-R M.2160 — IMT-2030 Framework Recommendation published
+2025: 3GPP study item on 6G (estimated)
+2027-2028: First 6G NR specifications (Release 20+)
+2030: Commercial 6G deployments begin
+
+2. IMT-2030 USAGE SCENARIOS
+
+Immersive Communication:
+  - Holographic communication (6DoF, <1ms latency)
+  - Extended Reality (XR): AR/VR/MR for work, entertainment
+  - Haptic communication: touch feedback over network
+  - Requirements: 1 Tbps peak, <0.1ms latency, high reliability
+
+Hyper-Reliable & Low-Latency:
+  - Industrial 6G: sub-0.1ms, 99.9999% reliability
+  - Tele-surgery: haptic feedback, 0.1ms round-trip
+  - Autonomous driving: cooperative sensing, 0.1ms
+
+Massive Communication:
+  - 10 billion devices globally (vs 1B in 5G)
+  - Ambient IoT: battery-free, energy harvesting devices
+  - Smart surfaces, smart buildings, connected everything
+
+Ubiquitous Connectivity:
+  - No dead zones: integrated terrestrial + satellite + HAPS
+  - HAPS (High Altitude Platform Station): stratospheric (20km)
+  - LEO satellite 6G: full global coverage
+
+Integrated AI and Communication:
+  - AI-native air interface: neural network-based PHY layer
+  - Semantic communication: transmit meaning, not bits
+  - Goal-oriented communication: task-driven optimization
+
+Sensing and Communication:
+  - Integrated Sensing and Communication (ISAC)
+  - Base stations act as radar: environment mapping, gesture recognition
+  - High-precision positioning: <1cm accuracy
+
+3. KEY TECHNICAL REQUIREMENTS (TARGETS)
+
+┌─────────────────────────────┬──────────────────┬────────────────┐
+│ KPI                         │ 5G (IMT-2020)    │ 6G (IMT-2030)  │
+├─────────────────────────────┼──────────────────┼────────────────┤
+│ Peak data rate              │ 20 Gbps          │ 1 Tbps         │
+│ User experienced rate       │ 100 Mbps         │ 1 Gbps         │
+│ Air interface latency       │ 1 ms (URLLC)     │ 0.1 ms         │
+│ Reliability                 │ 99.999%          │ 99.9999%       │
+│ Device density              │ 1M/km²           │ 10M/km²        │
+│ Mobility                    │ 500 km/h         │ 1000 km/h      │
+│ Spectrum efficiency         │ 3× over 4G       │ 3× over 5G     │
+│ Positioning accuracy        │ 1m outdoor       │ 1 cm indoor    │
+│ Energy efficiency           │ 100× over 4G     │ 10× over 5G    │
+└─────────────────────────────┴──────────────────┴────────────────┘
+
+4. KEY 6G TECHNOLOGIES
+
+Terahertz (THz) Communication:
+  Frequency: 0.1-10 THz (100GHz-10,000GHz)
+  Bandwidth: up to 1 THz → potential Tbps data rates
+  Challenge: severe free-space loss (α ∝ f²), molecular absorption
+  Range: <10m indoor, <100m outdoor (with RIS/beamforming)
+  Applications: ultra-high density indoor hotspots, kiosk download
+
+Reconfigurable Intelligent Surfaces (RIS):
+  Passive reflecting elements (thousands of passive elements)
+  Electronically controlled phase shifts → steer reflected signal
+  No RF chain needed: ~5-10 dB passive gain
+  Applications: non-line-of-sight coverage, interference suppression
+  Release 18: RIS study item in 3GPP (started)
+
+AI-Native Air Interface:
+  Replace traditional signal processing with deep neural networks
+  - Channel estimation: DNN outperforms MMSE at low SNR
+  - Autoencoder end-to-end: joint TX-RX optimization
+  - Semantic encoder: transmit semantic features, not raw bits
+  Challenge: model updates, adversarial robustness
+
+5. NON-TERRESTRIAL NETWORKS (NTN)
+
+LEO (Low Earth Orbit) Satellites: 600-1200 km altitude
+  Latency: 5-15ms (LEO) vs 600ms (GEO)
+  Coverage: polar regions, oceans, rural
+  Constellations: Starlink (~5000), OneWeb (~600), Amazon Kuiper
+
+HAPS (High Altitude Platform Station): 20km stratosphere
+  Single HAPS: ~200km coverage radius
+  Backhaul + access in one platform
+  Lower latency than LEO (no orbital delay)
+
+3GPP NTN in Release 17-18: NR and IoT (NB-IoT/eMTC) over satellite/HAPS
+6G: seamless terrestrial + NTN integration, single unified air interface

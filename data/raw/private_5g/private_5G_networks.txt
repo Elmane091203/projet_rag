@@ -1,0 +1,92 @@
+TITLE: Private 5G Networks — Architecture, Spectrum and Use Cases
+SOURCE: 3GPP TS 22.261, ETSI TR 103.559, Industry Reports
+DOMAIN: Private 5G Networks
+════════════════════════════════════════════════════════════════
+
+1. PRIVATE NETWORK CONCEPT
+
+A Private 5G Network (PN) provides dedicated 5G coverage for a
+specific organization, with tailored QoS, security, and management.
+
+Deployment models:
+  a) Standalone Private Network (full 5GC + RAN on-premises)
+  b) Sliced Private Network (virtual slice on public network)
+  c) Hybrid (local RAN + hosted core by operator)
+  d) Public Network Integrated (operator manages, enterprise uses)
+
+2. SPECTRUM OPTIONS
+
+Dedicated licensed spectrum:
+  CBRS (3.5-3.7 GHz, US): Three-tier sharing system
+    Tier 1: Incumbents (DoD radar) — highest priority
+    Tier 2: PAL (Priority Access License) — secondary
+    Tier 3: GAA (General Authorized Access) — free, lowest priority
+  DECT-2020 NR (1.9 GHz EU): Industrial IoT, short range
+  Industrial 5G bands: 3.8-4.2 GHz (Germany BNETZA), 3.7-3.8 GHz (UK)
+
+Shared operator spectrum (MOCN): Network sharing with PLMN
+
+3. DEPLOYMENT ARCHITECTURES
+
+3.1 Full Standalone (On-Premises)
+  - gNB(s) + 5GC (AMF, SMF, UPF, PCF, UDM) on factory floor
+  - No dependency on public network
+  - Maximum control, customization
+  - Higher CAPEX, dedicated IT team required
+  - Example: BMW, Volkswagen automotive plants
+
+3.2 Operator-Hosted Sliced
+  - Physical RAN on-site, but 5GC hosted at operator DC
+  - Lower CAPEX, operator SLA
+  - Data traffic may leave premises (unless UPF on-site)
+  - Example: warehouse management, retail
+
+3.3 Network-in-a-Box
+  - Compact all-in-one: gNB + 5GC in single unit
+  - Rapid deployment: mining, construction, events
+  - Limited scalability
+
+4. INDUSTRY 4.0 USE CASES
+
+Autonomous Mobile Robots (AMR):
+  - Warehouse robots → WMS coordination
+  - Throughput: 10-50 Mbps per robot
+  - Latency: <10ms
+  - Reliability: >99.99%
+  - 5G advantage: deterministic latency vs Wi-Fi 6
+
+Machine Vision and Quality Control:
+  - HD cameras (4K) → edge AI inference
+  - Throughput: 10-100 Mbps per camera stream
+  - Latency: <50ms for real-time QA feedback
+
+Remote Machine Control (Heavy Machinery):
+  - Excavators, cranes controlled remotely
+  - Video uplink: 25 Mbps (HD stereoscopic)
+  - Control downlink: <5ms latency
+  - Safety system: redundant connectivity
+
+Process Monitoring (Sensors/IoT):
+  - Temperature, pressure, vibration sensors
+  - Low data rate: 1-100 kbps
+  - High density: 1000+ sensors/factory floor
+  - 5G URLLC/mMTC combination
+
+5. COMPARISON: PRIVATE 5G vs WIFI-6
+
+┌─────────────────┬──────────────────┬──────────────────┐
+│ Parameter       │ Private 5G       │ Wi-Fi 6/6E       │
+├─────────────────┼──────────────────┼──────────────────┤
+│ Latency         │ 1-10ms           │ 5-20ms           │
+│ Reliability     │ 99.999%          │ 99-99.9%         │
+│ Mobility        │ Full HO support  │ Limited (assoc)  │
+│ Interference    │ Licensed managed │ Unlicensed       │
+│ Coverage        │ Outdoor/indoor   │ Mainly indoor    │
+│ Security        │ SIM-based, 5G-AK │ WPA3 (password)  │
+│ Device density  │ >1M/km²          │ Limited          │
+│ OPEX            │ Higher           │ Lower            │
+│ Certification   │ Required (IMEI)  │ Self-deploy      │
+└─────────────────┴──────────────────┴──────────────────┘
+
+5G preferred for: URLLC, outdoor mobility, SIM-based security, scale
+Wi-Fi preferred for: office productivity, BYOD, low cost, easy setup

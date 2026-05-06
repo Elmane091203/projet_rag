@@ -1,0 +1,83 @@
+TITLE: Massive MIMO and Beamforming in 5G NR
+SOURCE: 3GPP TS 38.214, TS 38.211, IEEE Publications
+DOMAIN: 5G Antenna Technology
+════════════════════════════════════════════════════════════════
+
+1. MASSIVE MIMO CONCEPT
+
+Massive MIMO uses antenna arrays with large numbers of elements (32 to 512+)
+at the base station to serve multiple UEs simultaneously via spatial multiplexing.
+This is a key capacity driver for 5G, especially at 3.5GHz.
+
+Typical gNB antenna configurations:
+  32T32R: 32 transmit, 32 receive chains (mid-range)
+  64T64R: Standard massive MIMO for 3.5GHz deployment
+  128T128R: High-end, maximum spatial multiplexing
+  AAS (Active Antenna System): all-digital, per-element processing
+
+2. BEAMFORMING TYPES
+
+2.1 Analog Beamforming
+  - Single RF chain, phase shifters per antenna element
+  - Forms one beam at a time (single user)
+  - Low cost, high power efficiency
+  - Main use: mmWave (FR2) where digital is too costly
+
+2.2 Digital Beamforming
+  - Dedicated RF chain per antenna element
+  - Fully flexible: independent beams per element
+  - Enables MU-MIMO: multiple simultaneous beams to different UEs
+  - High cost (DAC/ADC per chain)
+  - Practical for sub-6GHz (32-64 elements)
+
+2.3 Hybrid Beamforming
+  - Combines analog phase shifters + digital processing
+  - Groups of elements share one RF chain (subarray)
+  - Balance between cost and flexibility
+  - Standard approach for FR2 mmWave
+
+3. BEAM MANAGEMENT (3GPP TS 38.213)
+
+SSB (SS/PBCH Block): 5G sync signal, transmitted in multiple beam directions.
+  - Up to 64 SSBs per SSB burst (FR2)
+  - UE measures RSRP per SSB → reports best beam
+  - Used for initial access and beam recovery
+
+CSI-RS: Channel State Information Reference Signals
+  - Used for beam refinement and tracking
+  - NZP-CSI-RS: Non-Zero Power (for measurements)
+  - ZP-CSI-RS: Zero Power (interference measurement)
+
+Beam Management Procedures:
+  P1: Cell-level beam selection (SSB based)
+  P2: Beam refinement within sector (CSI-RS based)
+  P3: Beam tracking (fine adjustment per scheduling)
+
+4. MU-MIMO (Multi-User MIMO)
+
+Simultaneous transmission to multiple UEs using same RBs:
+  - Exploits spatial separation between UE locations
+  - Requires accurate CSI (Channel State Information)
+  - Type I CSI: quantized PMI feedback (standard)
+  - Type II CSI: enhanced feedback for better MU-MIMO pairing
+  - Potential capacity gain: Nlayers × single-user rate
+
+Scheduling constraint: paired UEs must have sufficiently different
+channel directions (low spatial correlation). Typically measured by:
+  Spatial correlation < 0.7 for good MU-MIMO pairing
+
+5. LINK BUDGET IMPROVEMENT
+
+Array Gain (receive): 10·log10(N) dB passive, up to N for active arrays
+  Example: 64-element array → ~18 dB passive array gain
+
+Typical gains vs 4G single-antenna:
+  Downlink coverage: +3-6 dB (wider coverage or higher MCS)
+  Capacity (urban): 3-5× improvement via spatial reuse
+
+6. CODEBOOK STRUCTURE (3GPP TS 38.214)
+
+Rank 1-8 PMI (Precoding Matrix Indicator) codebooks for CSI feedback.
+Type I single-panel: simplified codebook for commercial deployments.
+Type II: high-resolution, requires more feedback bits (Release 15/16).
+Type II Port Selection: further enhancement for massive MIMO (Release 16).

@@ -1,0 +1,84 @@
+TITLE: V2X Communications in 5G — C-V2X, PC5 Sidelink, V2N
+SOURCE: 3GPP TS 22.186, TS 23.287, TS 38.885
+DOMAIN: 5G Vehicle-to-Everything
+════════════════════════════════════════════════════════════════
+
+1. V2X OVERVIEW
+
+V2X (Vehicle-to-Everything) enables vehicles to communicate with:
+  V2V: Vehicle-to-Vehicle (collision avoidance, platooning)
+  V2I: Vehicle-to-Infrastructure (traffic lights, RSU)
+  V2P: Vehicle-to-Pedestrian (cyclist/pedestrian warning)
+  V2N: Vehicle-to-Network (cloud services, map updates, HD maps)
+
+Technologies:
+  DSRC (Dedicated Short Range Communication): ETSI ITS-G5 / IEEE 802.11p
+  C-V2X (Cellular V2X): LTE-V (Mode 3/4) and 5G NR V2X (PC5/Uu)
+
+2. 5G NR V2X (3GPP RELEASE 16)
+
+Sidelink (PC5 interface): Direct V2V without network involvement
+  - UE-to-UE communication
+  - In coverage: network-assisted resource allocation (Mode 1)
+  - Out of coverage: autonomous sensing-based scheduling (Mode 2)
+  - Range: 500-1000m (sub-6GHz), 50-200m (mmWave)
+
+Uu interface (V2N): Standard cellular uplink/downlink
+  - Backhaul to cloud/MEC for HD maps, traffic management
+  - Requires cellular coverage
+
+3. PC5 SIDELINK RESOURCE MANAGEMENT
+
+Mode 1 (Network-Scheduled):
+  gNB allocates sidelink resources per vehicle request
+  Suitable for urban dense environments
+  Lower interference, better resource efficiency
+  Requires network coverage (gNB in range)
+
+Mode 2 (Autonomous):
+  Vehicles sense channel and select resources independently
+  Half-duplex constraint: cannot TX and sense simultaneously
+  SCI (Sidelink Control Information): announces upcoming transmissions
+  Suitable for highways, no coverage areas
+
+4. QoS REQUIREMENTS BY USE CASE
+
+Basic Safety (BSM, V2V):
+  Latency: <10ms
+  Reliability: >99.99%
+  Payload: ~300 bytes
+  Rate: 10 Hz (broadcast)
+
+Cooperative Awareness (CAM):
+  Latency: <100ms
+  Reliability: >95%
+  Range: ~300m
+
+Platooning:
+  Latency: <10ms (1ms for direct)
+  Range: <100m
+  Throughput: ~10 Mbps for high-frequency sensor sharing
+
+Remote Driving:
+  Latency: <5ms (round trip to MEC)
+  Reliability: >99.999%
+  Throughput: ~25 Mbps (HD video uplink)
+
+5. SPECTRUM FOR V2X
+
+ITS Band (EU): 5855-5925 MHz (70 MHz) allocated
+C-V2X in ITS band: LTE-V2X/NR-V2X on 5.9 GHz
+Licensed spectrum V2N: standard cellular bands
+
+5.9 GHz V2X characteristics:
+  Lower frequency than mmWave → better NLOS propagation
+  Higher than 3.5GHz → better spatial resolution for ranging
+  Multi-path: 300-500ns delay spread in urban intersections
+
+6. COOPERATIVE PERCEPTION
+
+Multiple vehicles share sensor data (lidar, radar, camera):
+  Increases effective sensor range beyond line-of-sight
+  Requires high throughput sidelink: 10-100 Mbps
+  5G NR PC5: up to 100 Mbps sidelink throughput (Release 16)
+  AI/ML processing: object fusion at MEC in <10ms

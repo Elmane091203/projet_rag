@@ -1,0 +1,75 @@
+TITLE: LTE and 5G NR Interworking — EPS Fallback, SRVCC, N26 Interface
+SOURCE: 3GPP TS 23.502, TS 23.401, TS 24.301
+DOMAIN: 4G-5G Interworking
+════════════════════════════════════════════════════════════════
+
+1. INTERWORKING SCENARIOS
+
+5G networks must interwork with LTE/EPC for:
+  a) Coverage continuity (when UE moves out of 5G coverage)
+  b) Voice calls (EPS Fallback for VoNR → VoLTE)
+  c) Legacy devices (non-5G UEs)
+  d) Gradual migration from 4G to 5G
+
+2. N26 INTERFACE
+
+N26 connects AMF (5GC) with MME (EPC) for seamless mobility.
+Based on modified GTPv2 protocol (S10-like).
+
+With N26: Context Transfer during HO
+  - PDU Sessions → EPS Bearers mapping
+  - Security context transfer
+  - GUTI reallocation (5G-GUTI ↔ EPS GUTI)
+  - Transparent to UE (no re-registration needed)
+
+Without N26: Re-Registration on HO
+  - UE must perform new EPS/5GS Attach upon RAT change
+  - Longer interruption (>1s)
+  - Used by operators without full N26 deployment
+
+3. 5GS TO EPS HANDOVER (With N26)
+
+Scenario: UE in 5G SA moves to LTE coverage
+
+1. gNB triggers N2 HO Required → AMF
+2. AMF → MME: Forward Relocation Request (N26, 5G context)
+3. MME → eNB: Handover Request
+4. eNB responds: HO Request Acknowledge
+5. MME → AMF: Forward Relocation Response
+6. AMF → gNB: Handover Command → forwarded to UE
+7. UE → eNB: Handover Complete
+8. MME → S-GW/P-GW: Create Session (EPS bearers from 5G QoS flows)
+9. Data path: now through EPC (S-GW, P-GW)
+10. MME → AMF: Relocation Complete → AMF releases 5G resources
+
+4. EPS FALLBACK FOR VOICE (VoNR → VoLTE)
+
+Trigger: UE in 5G attempts to make voice call via IMS.
+If gNB/network does not support VoNR locally:
+  1. SMF/P-CSCF detects no IMS QoS in 5G PDU session
+  2. AMF triggers 5GS→EPS HO (same as above)
+  3. UE moves to LTE → establishes VoLTE call via IMS
+  4. After call: returns to 5G (if coverage available)
+
+EPS Fallback conditions:
+  - Network configured for EPS FB (no VoNR deployment yet)
+  - UE enters poor 5G coverage during call setup
+  - PDU Session for IMS cannot meet URLLC requirements
+
+5. DUAL REGISTRATION (5G + LTE)
+
+UE registered simultaneously in both 5GS and EPS:
+  - Maintains two independent contexts
+  - Used for NSA: LTE for control, NR for data
+  - Emergency services: always reachable on LTE
+
+6. UE CAPABILITIES AND INTERWORKING
+
+UEs must advertise:
+  - S1 mode supported: can connect to 4G EPC
+  - N1 mode supported: can connect to 5GC
+  Both bits may be set in UE capabilities
+
+Network selection priority (PLMN/RAT selection):
+  Operator configurable (EFHPPLMN, OPL, FPLMN lists)
+  5G preferred when available and UE supports it

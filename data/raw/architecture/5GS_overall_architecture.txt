@@ -1,0 +1,84 @@
+TITLE: 5G System (5GS) Overall Architecture — 3GPP TS 23.501
+SOURCE: Based on 3GPP TS 23.501 Release 16
+DOMAIN: 5G Core Network Architecture
+════════════════════════════════════════════════════════════════
+
+1. OVERVIEW
+
+The 5G System architecture (5GS) is defined in 3GPP Technical Specification TS 23.501.
+It introduces a service-based architecture (SBA) where network functions (NFs) interact
+via standardized RESTful APIs over HTTP/2 using JSON or CBOR encoding.
+
+The architecture separates the Control Plane (CP) from the User Plane (UP) at all
+levels, enabling independent scaling and optimization.
+
+2. REFERENCE ARCHITECTURE COMPONENTS
+
+Control Plane Network Functions:
+- AMF (Access and Mobility Management Function): Single entry point for UE
+  connection. Handles NAS signaling, registration, authentication forwarding,
+  location tracking. Interfaces: N1 (UE), N2 (RAN), N8 (UDM), N11 (SMF),
+  N12 (AUSF), N15 (PCF), N22 (NSSF)
+
+- SMF (Session Management Function): Manages PDU sessions end-to-end.
+  Selects and controls UPF, assigns IP addresses, enforces QoS policy.
+  Interfaces: N4 (UPF), N7 (PCF), N10 (UDM), N11 (AMF)
+
+- PCF (Policy Control Function): Provides unified policy framework.
+  Defines PCC (Policy and Charging Control) rules. Interfaces: N5 (AF),
+  N7 (SMF), N15 (AMF), N36 (NWDAF)
+
+- UDM (Unified Data Management): Subscriber data repository.
+  Handles authentication data, subscription profiles, SUPI management.
+  Interfaces: N8 (AMF), N10 (SMF), N13 (AUSF)
+
+- AUSF (Authentication Server Function): Authenticates UEs using
+  5G-AKA or EAP-AKA'. Interface: N12 (AMF), N13 (UDM)
+
+- NRF (Network Repository Function): Service discovery and registration.
+  All NFs register their profiles and query for other NFs.
+
+- NSSF (Network Slice Selection Function): Selects Network Slice Instance
+  based on UE's Requested NSSAI, subscribed NSSAI, and operator policy.
+
+- NEF (Network Exposure Function): Exposes 5GC capabilities to external
+  applications securely via Nnef API.
+
+- AF (Application Function): External or operator application interacting
+  with 5GC (e.g., IMS, V2X application server).
+
+- NWDAF (Network Data Analytics Function): Collects and analyzes network
+  data, provides analytics to other NFs for optimization.
+
+3. USER PLANE
+
+- UPF (User Plane Function): Packet routing and forwarding, QoS marking,
+  traffic usage reporting, downlink packet buffering, DL data notification.
+  Acts as PDU Session Anchor (PSA) for external connectivity.
+  Multiple UPFs can be chained (Uplink Classifier, Branching Point).
+
+4. SERVICE-BASED INTERFACES (SBI)
+
+All CP NFs expose their services on a flat Service-Based Interface:
+- Namf, Nsmf, Npcf, Nudm, Nausf, Nnrf, Nnssf, Nnef, Nnwdaf
+- Transport: HTTP/2 over TLS (mandatory in production)
+- Discovery: via NRF using OAuth 2.0 tokens
+- Format: OpenAPI 3.0 specifications published by 3GPP
+
+5. N2 AND N3 REFERENCE POINTS
+
+N2 (AMF ↔ NG-RAN): NGAP protocol — session management, handover, paging
+N3 (UPF ↔ NG-RAN): GTP-U encapsulation — user data tunnels
+
+6. PROTOCOL STACK (User Plane)
+UE → gNB: NR PDCP / RLC / MAC / PHY (Uu interface)
+gNB → UPF: GTP-U / UDP / IP (N3 interface)
+UPF → Internet: IP routing
+
+7. KEY IMPROVEMENTS OVER 4G EPC
+- No Home Subscriber Server (HBS) → split into UDM + AUSF + UDR
+- No MME → split into AMF + SMF
+- No S-GW/P-GW → unified UPF
+- HTTP/2 APIs replace Diameter/GTP-C signaling
+- SUPI protection via SUCI (home network public key encryption)
+- Support for Non-3GPP access (Wi-Fi, wireline)

@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RAG 5G — Testeur d'approches</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Segoe UI', system-ui, sans-serif; background: #0f172a; color: #e2e8f0; min-height: 100vh; }
+
+    header {
+      background: #1A2D7A; padding: 16px 32px;
+      display: flex; align-items: center; gap: 14px;
+      box-shadow: 0 2px 12px #0004;
+    }
+    header h1 { font-size: 1.2rem; font-weight: 700; }
+
+    .container { max-width: 960px; margin: 0 auto; padding: 24px 20px; }
+
+    /* ── Contrôles ── */
+    .controls {
+      background: #1e293b; border: 1px solid #334155;
+      border-radius: 12px; padding: 18px 22px;
+      display: flex; flex-direction: column; gap: 14px;
+      margin-bottom: 18px;
+    }
+    label { font-size: .75rem; color: #94a3b8; display: block; margin-bottom: 5px; }
+    select {
+      background: #0f172a; border: 1px solid #334155; border-radius: 7px;
+      color: #e2e8f0; padding: 9px 12px; font-size: .9rem; outline: none;
+      transition: border-color .2s; width: 220px;
+    }
+    select:focus { border-color: #3b82f6; }
+
+    .pills { display: flex; gap: 8px; flex-wrap: wrap; }
+    .pill {
+      padding: 7px 15px; border-radius: 999px;
+      border: 1.5px solid #334155; background: transparent;
+      color: #94a3b8; font-size: .8rem; cursor: pointer;
+      transition: all .2s; display: flex; align-items: center; gap: 6px;
+    }
+    .pill:hover { border-color: #3b82f6; color: #93c5fd; }
+    .pill.active { background: #1A2D7A; border-color: #3b82f6; color: #93c5fd; font-weight: 600; }
+    .pill.loading { border-color: #f59e0b; color: #f59e0b; }
+    .pill.ready::after { content: "✓"; font-size: .7rem; color: #22c55e; }
+    .pill:disabled { opacity: .5; cursor: not-allowed; }
+
+    /* ── Toast chargement ── */
+    #toast {
+      display: none; background: #1e293b; border: 1px solid #f59e0b;
+      border-radius: 8px; padding: 10px 16px; margin-bottom: 14px;
+      font-size: .85rem; color: #fcd34d;
+      display: flex; align-items: center; gap: 10px;
+    }
+    #toast.hidden { display: none !important; }
+    .mini-spin {
+      width: 14px; height: 14px; border: 2px solid #f59e0b44;
+      border-top-color: #f59e0b; border-radius: 50%;
+      animation: spin .6s linear infinite; flex-shrink: 0;
+    }
+
+    /* ── Saisie ── */
+    .input-row { display: flex; gap: 10px; margin-bottom: 18px; }
+    .input-row input {
+      flex: 1; background: #1e293b; border: 1px solid #334155;
+      border-radius: 8px; color: #e2e8f0; padding: 11px 15px;
+      font-size: .95rem; outline: none; transition: border-color .2s;
+    }
+    .input-row input:focus { border-color: #3b82f6; }
+    #send {
+      background: #1A2D7A; border: none; border-radius: 8px;
+      color: #fff; padding: 11px 24px; font-size: .92rem;
+      font-weight: 600; cursor: pointer; transition: background .2s; white-space: nowrap;
+    }
+    #send:hover:not(:disabled) { background: #2541a8; }
+    #send:disabled { background: #334155; cursor: not-allowed; color: #64748b; }
+
+    /* Presets */
+    .presets { margin-bottom: 18px; }
+    .presets p { font-size: .73rem; color: #475569; margin-bottom: 7px; }
+    .presets-list { display: flex; gap: 7px; flex-wrap: wrap; }
+    .pb {
+      background: #1e293b; border: 1px solid #2d3f55; border-radius: 6px;
+      color: #64748b; padding: 4px 10px; font-size: .74rem; cursor: pointer;
+      transition: all .2s;
+    }
+    .pb:hover { border-color: #3b82f6; color: #93c5fd; }
+
+    /* ── Spinner principal ── */
+    #spinner {
+      display: none; text-align: center; padding: 30px;
+      color: #475569; font-size: .88rem;
+    }
+    .spin-ring {
+      width: 36px; height: 36px; border: 3px solid #1e293b;
+      border-top-color: #3b82f6; border-radius: 50%;
+      animation: spin .8s linear infinite; margin: 0 auto 12px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── Résultat ── */
+    #result { display: none; }
+
+    .answer-box {
+      background: #1e293b; border: 1px solid #334155;
+      border-radius: 12px; padding: 20px 22px; margin-bottom: 14px;
+    }
+    .badge {
+      display: inline-block; background: #1A2D7A; color: #93c5fd;
+      font-size: .7rem; padding: 2px 10px; border-radius: 999px;
+      margin-bottom: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .4px;
+    }
+    #answer-text { line-height: 1.7; font-size: .93rem; white-space: pre-wrap; }
+
+    .chunks-title { font-size: .75rem; color: #475569; margin-bottom: 9px; text-transform: uppercase; letter-spacing: .5px; }
+
+    .chunk-card {
+      background: #1e293b; border: 1px solid #2d3f55;
+      border-radius: 9px; padding: 12px 15px; margin-bottom: 9px; font-size: .83rem;
+    }
+    .ch-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 7px; }
+    .ch-title { font-weight: 600; color: #cbd5e1; }
+    .ch-cat { font-size: .7rem; background: #0f172a; padding: 2px 7px; border-radius: 4px; color: #475569; }
+    .scores { display: flex; gap: 8px; margin-bottom: 7px; }
+    .sb { font-size: .71rem; padding: 2px 8px; border-radius: 4px; font-weight: 600; }
+    .sf { background: #1e3a5f; color: #60a5fa; }
+    .sr { background: #1e4038; color: #34d399; }
+    .srrf { background: #3b2e14; color: #fbbf24; }
+    .ch-text { color: #64748b; line-height: 1.5; }
+
+    .error-box {
+      background: #3b1212; border: 1px solid #7f1d1d;
+      border-radius: 9px; padding: 14px; color: #fca5a5; font-size: .87rem;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#93c5fd" stroke-width="2">
+    <path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/>
+  </svg>
+  <h1>RAG 5G — Testeur d'approches</h1>
+</header>
+
+<div class="container">
+
+  <div class="controls">
+    <div>
+      <label>Modèle LLM</label>
+      <select id="model">
+        <option value="mistral">mistral:7b-instruct</option>
+        <option value="llama3">llama3:8b-instruct</option>
+        <option value="phi3">phi3:mini</option>
+      </select>
+    </div>
+    <div>
+      <label>Approche RAG</label>
+      <div class="pills">
+        <button class="pill" data-value="no_rag">① Sans RAG</button>
+        <button class="pill active" data-value="simple_rag">② RAG Simple (FAISS)</button>
+        <button class="pill" data-value="reranking">③ Reranking</button>
+        <button class="pill" data-value="hybrid">④ Hybrid Search</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast de chargement -->
+  <div id="toast" class="hidden">
+    <div class="mini-spin"></div>
+    <span id="toast-msg">Chargement du modèle en cours...</span>
+  </div>
+
+  <!-- Questions prédéfinies -->
+  <div class="presets">
+    <p>Questions de test :</p>
+    <div class="presets-list">
+      <button class="pb">Qu'est-ce que le S-NSSAI dans la 5G ?</button>
+      <button class="pb">Comment fonctionne le protocole 5G-AKA ?</button>
+      <button class="pb">Différence entre NSA et SA en 5G ?</button>
+      <button class="pb">Avantages du Massive MIMO en 5G ?</button>
+      <button class="pb">Comment le MEC réduit-il la latence ?</button>
+      <button class="pb">Latence cible URLLC ?</button>
+      <button class="pb">Rôle du RIC dans O-RAN ?</button>
+      <button class="pb">KPIs 5G selon l'ITU-R ?</button>
+      <button class="pb">Comment fonctionne le Handover Conditionnel ?</button>
+      <button class="pb">État du déploiement 5G en Afrique ?</button>
+    </div>
+  </div>
+
+  <!-- Saisie -->
+  <div class="input-row">
+    <input type="text" id="question" placeholder="Posez votre question sur la 5G..." />
+    <button id="send" disabled onclick="sendQuery()">Envoyer ›</button>
+  </div>
+
+  <!-- Spinner génération -->
+  <div id="spinner">
+    <div class="spin-ring"></div>
+    Génération en cours... (30s à 3 min selon le modèle)
+  </div>
+
+  <!-- Résultat -->
+  <div id="result">
+    <div class="answer-box">
+      <span class="badge" id="approach-badge"></span>
+      <div id="answer-text"></div>
+    </div>
+    <div id="chunks-section">
+      <p class="chunks-title" id="chunks-label"></p>
+      <div id="chunks-list"></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  const LABELS = {
+    no_rag:     "Sans RAG — baseline",
+    simple_rag: "RAG Simple (FAISS + E5)",
+    reranking:  "Reranking (CrossEncoder)",
+    hybrid:     "Hybrid Search (BM25 + FAISS + RRF)",
+  };
+
+  let currentApproach = "simple_rag";
+  let approachStatuses = {};
+  let pollInterval = null;
+
+  // ── Pills ──────────────────────────────────────────────────────
+  document.querySelectorAll(".pill").forEach(btn => {
+    btn.addEventListener("click", () => {
+      if (btn.disabled) return;
+      document.querySelectorAll(".pill").forEach(p => p.classList.remove("active"));
+      btn.classList.add("active");
+      currentApproach = btn.dataset.value;
+      triggerLoad(currentApproach);
+      updateSendBtn();
+    });
+  });
+
+  // ── Presets ────────────────────────────────────────────────────
+  document.querySelectorAll(".pb").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.getElementById("question").value = btn.textContent;
+    });
+  });
+
+  document.getElementById("question").addEventListener("keydown", e => {
+    if (e.key === "Enter" && !document.getElementById("send").disabled) sendQuery();
+  });
+
+  // ── Charger une approche via /load ─────────────────────────────
+  async function triggerLoad(approach) {
+    const st = approachStatuses[approach];
+    if (st === "ready" || st === "loading") return;
+    await fetch(`/load/${approach}`, { method: "POST" });
+  }
+
+  // ── Polling du statut ──────────────────────────────────────────
+  async function pollStatus() {
+    try {
+      const r = await fetch("/status");
+      const d = await r.json();
+      approachStatuses = d.approaches;
+
+      // Mettre à jour les pills
+      document.querySelectorAll(".pill").forEach(btn => {
+        const v   = btn.dataset.value;
+        const st  = approachStatuses[v] || "idle";
+        btn.classList.toggle("loading", st === "loading");
+        btn.classList.toggle("ready",   st === "ready");
+      });
+
+      // Toast
+      const cur = approachStatuses[currentApproach] || "idle";
+      const toast = document.getElementById("toast");
+      if (cur === "loading") {
+        document.getElementById("toast-msg").textContent =
+          `Chargement de "${LABELS[currentApproach]}" en cours... (30-60s)`;
+        toast.classList.remove("hidden");
+      } else {
+        toast.classList.add("hidden");
+      }
+
+      updateSendBtn();
+
+      // Arrêter le poll si toutes les approches sont stables
+      const allStable = Object.values(approachStatuses).every(s => s !== "loading");
+      if (allStable) {
+        clearInterval(pollInterval);
+        pollInterval = null;
+      }
+    } catch {}
+  }
+
+  function updateSendBtn() {
+    const ready = approachStatuses[currentApproach] === "ready";
+    document.getElementById("send").disabled = !ready;
+  }
+
+  function startPolling() {
+    if (!pollInterval) {
+      pollInterval = setInterval(pollStatus, 1500);
+    }
+  }
+
+  // ── Envoi de la requête ────────────────────────────────────────
+  async function sendQuery() {
+    const question = document.getElementById("question").value.trim();
+    if (!question) return;
+
+    document.getElementById("send").disabled = true;
+    document.getElementById("result").style.display = "none";
+    document.getElementById("spinner").style.display = "block";
+
+    try {
+      const resp = await fetch("/query", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          question,
+          approach: currentApproach,
+          model: document.getElementById("model").value,
+        }),
+      });
+
+      const data = await resp.json();
+      document.getElementById("spinner").style.display = "none";
+
+      if (data.error) {
+        showError(data.error);
+        return;
+      }
+
+      // Réponse
+      document.getElementById("approach-badge").textContent = LABELS[data.approach] || data.approach;
+      document.getElementById("answer-text").textContent = data.answer;
+
+      // Chunks
+      const list = document.getElementById("chunks-list");
+      list.innerHTML = "";
+      const sec = document.getElementById("chunks-section");
+      if (data.chunks && data.chunks.length > 0) {
+        document.getElementById("chunks-label").textContent =
+          `${data.chunks.length} chunk(s) utilisé(s) comme contexte`;
+        data.chunks.forEach(c => {
+          const scores = [];
+          if (c.score)  scores.push(`<span class="sb sf">FAISS ${c.score}</span>`);
+          if (c.rerank) scores.push(`<span class="sb sr">Rerank ${c.rerank}</span>`);
+          if (c.rrf)    scores.push(`<span class="sb srrf">RRF ${c.rrf}</span>`);
+          list.innerHTML += `
+            <div class="chunk-card">
+              <div class="ch-header">
+                <span class="ch-title">${c.title}</span>
+                <span class="ch-cat">${c.category}</span>
+              </div>
+              ${scores.length ? `<div class="scores">${scores.join("")}</div>` : ""}
+              <div class="ch-text">${c.text}…</div>
+            </div>`;
+        });
+        sec.style.display = "block";
+      } else {
+        sec.style.display = "none";
+      }
+
+      document.getElementById("result").style.display = "block";
+
+    } catch (err) {
+      document.getElementById("spinner").style.display = "none";
+      showError("Erreur réseau : " + err.message);
+    } finally {
+      updateSendBtn();
+    }
+  }
+
+  function showError(msg) {
+    document.getElementById("approach-badge").textContent = "Erreur";
+    document.getElementById("answer-text").innerHTML = `<div class="error-box">${msg}</div>`;
+    document.getElementById("chunks-section").style.display = "none";
+    document.getElementById("result").style.display = "block";
+  }
+
+  // ── Init ──────────────────────────────────────────────────────
+  (async () => {
+    // Déclencher le chargement de l'approche par défaut
+    await triggerLoad("simple_rag");
+    startPolling();
+    pollStatus();
+  })();
+</script>
+</body>
+</html>

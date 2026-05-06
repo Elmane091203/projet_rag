@@ -1,0 +1,70 @@
+TITLE: 5G RAN Deployment — Open RAN and vRAN
+SOURCE: expert
+DOMAIN: RAN Deployment
+
+1. gNB ARCHITECTURE
+
+Traditional gNB: monolithic hardware from a single vendor.
+Split gNB (3GPP TR 38.801): Functional splits allow flexible deployment.
+
+Split option 7.2x (dominant in O-RAN):
+- O-RU (Radio Unit): Analog RF, low-PHY (FFT, IFFT, CP, precoding)
+- O-DU (Distributed Unit): High-PHY, MAC, RLC — latency critical
+- O-CU (Central Unit): RRC, PDCP — can be centralized
+
+Fronthaul (O-RU ↔ O-DU): eCPRI over Ethernet, latency < 100 microseconds.
+Midhaul (O-DU ↔ O-CU): F1 interface (GTP-U / SCTP).
+Backhaul (O-CU ↔ 5GC): N2 (NGAP) and N3 (GTP-U).
+
+2. O-RAN ARCHITECTURE
+
+O-RAN Alliance defines open and interoperable RAN with:
+
+Non-RT RIC (>1 second control loop): Part of SMO (Service Management & Orchestration).
+  - rApps: AI/ML model training, policy management, network analytics
+  - A1 interface to Near-RT RIC for policy delivery
+
+Near-RT RIC (10ms to 1 second control loop):
+  - xApps: Real-time resource management, handover optimization, energy saving
+  - E2 interface to O-DU and O-CU for monitoring and control
+
+Key O-RAN interfaces:
+- Open Fronthaul (7.2x): O-RU to O-DU
+- E2: RIC to O-DU/O-CU (SCTP + ASN.1)
+- A1: Non-RT RIC to Near-RT RIC
+- O1: Management (NETCONF/YANG) from SMO to all O-RAN components
+- R1: rApp to SMO service framework
+
+3. VRAN AND CLOUD RAN
+
+vRAN: Virtualizing the BBU (Baseband Unit) on COTS (Commercial Off-The-Shelf) servers.
+Benefits: Elastic capacity scaling, multi-vendor ecosystem, reduced CAPEX.
+Challenge: L1 (physical layer) processing requires real-time OS (DPDK, PREEMPT_RT)
+and often hardware acceleration (FPGA, GPU, ASICs like Intel FlexRAN).
+
+Cloud RAN: O-DU/O-CU on cloud infrastructure (OpenStack, Kubernetes).
+O-CU can run on public cloud (AWS, Azure, Google) for non-RT functions.
+O-DU remains on-premises near the radio for latency constraints.
+
+4. SMALL CELLS AND DENSIFICATION
+
+5G NR at mmWave (FR2) requires dense small cell deployment:
+- Inter-site distance: 100-200m in dense urban
+- Indoor: femtocells, distributed antenna systems (DAS)
+- IAB (Integrated Access and Backhaul, Release 16): gNB relays using NR for backhaul,
+  eliminating fiber requirement for every small cell
+
+Heterogeneous Network (HetNet): Macro + small cells + indoor with
+centralized coordination via X2/Xn and dual connectivity (DC).
+
+5. SPECTRUM AND DEPLOYMENT SCENARIOS
+
+3.5 GHz (C-band, n77/n78): Primary 5G band globally. Coverage + capacity.
+700 MHz (n28): Coverage layer, building penetration, rural.
+26/28 GHz (mmWave, n258/n257): Hotspot capacity, fixed wireless access (FWA).
+2.6 GHz TDD (n41): China dominant band, also used in Europe for 5G.
+
+Deployment models:
+- NSA (Non-Standalone, Option 3x): LTE anchor + NR booster, fast rollout
+- SA (Standalone, Option 2): Full 5G features, slicing, URLLC
+- Private 5G: Dedicated spectrum (CBRS in US, 3.7-3.8 GHz in EU for industry)

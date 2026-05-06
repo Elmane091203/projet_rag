@@ -1,0 +1,82 @@
+TITLE: Multi-access Edge Computing (MEC) in 5G — ETSI MEC Architecture
+SOURCE: ETSI GS MEC 003, ETSI GS MEC 010-2, 3GPP TS 23.501
+DOMAIN: 5G Edge Computing
+════════════════════════════════════════════════════════════════
+
+1. MEC OVERVIEW
+
+Multi-access Edge Computing (MEC), defined by ETSI ISG MEC, brings computation
+and storage resources to the edge of the network (co-located with gNB or
+aggregation point). Key drivers:
+  - Ultra-low latency (1-10ms end-to-end)
+  - Reduced backhaul traffic (local processing)
+  - Context-aware services (location, radio conditions)
+  - Real-time processing for AR/VR, V2X, Industry 4.0
+
+2. ETSI MEC ARCHITECTURE
+
+MEC Host: Physical/virtual infrastructure at edge location
+  - MEC Platform: MEC service management, service registry, traffic rules
+  - MEC Applications: Containerized apps on Kubernetes
+  - Virtualization Infrastructure: NFVI (CPU, GPU, storage, networking)
+  - Data Plane: local GW for traffic steering (UPF integration in 5G)
+
+MEC System Level:
+  - MEC Orchestrator (MEO): lifecycle management of MEC applications
+  - Operations Support System (OSS): operator management plane
+  - Application lifecycle manager
+
+3. 5G INTEGRATION (3GPP UPCLF/LADN)
+
+Local Area Data Network (LADN):
+  - PDU Session only accessible in certain geographic area (TA list)
+  - UPF anchored at edge (small cell cluster, venue)
+  - Applications: stadium streaming, campus productivity
+
+UPF as Local Breakout:
+  - Traffic steering: UPF inspects packets → routes locally or centrally
+  - Methods: ULCL (Uplink Classifier), IPv6 multi-homing
+  - Traffic rules set by SMF via PFCP
+
+AF Influence on Traffic Routing:
+  - MEC Application Server registers as AF with 5GC
+  - AF → NEF (or direct) → PCF → SMF: request UPF selection
+  - SMF selects edge UPF based on UE location and AF request
+
+4. KEY MEC USE CASES
+
+A) Video Analytics for Smart Cities
+  - UE (surveillance camera) → edge MEC → AI inference locally
+  - Reduces bandwidth vs cloud: 100× compression
+  - Latency: <10ms for real-time alerts
+
+B) Vehicle Platooning / V2X
+  - RSU (Road Side Unit) → MEC platform → V2V message relay
+  - Latency requirement: <5ms
+  - 5G PC5 (sidelink) + Uu (MEC) hybrid
+
+C) Cloud Gaming / XR
+  - Game render on MEC GPU → compressed video stream to UE
+  - Latency budget: 10ms MEC + 5ms radio = 15ms total
+  - Requires MEC within ~50km of UE
+
+D) Industrial Automation (Industry 4.0)
+  - Robot control loop: actuator → sensor → MEC controller → actuator
+  - URLLC: 1ms latency, 99.9999% reliability
+  - Dedicated private 5G slice + MEC on factory floor
+
+5. MEC LATENCY ANALYSIS
+
+End-to-end latency with MEC:
+  Radio (Uu): 1-4ms
+  Fronthaul (O-RU to O-DU): <100μs
+  MEC processing: 1-5ms (depends on app)
+  Total E2E: 2-10ms
+
+Without MEC (cloud):
+  Radio: 1-4ms
+  Backhaul to DC: 20-80ms
+  Cloud processing: 5-20ms
+  Total E2E: 26-104ms
+
+MEC reduces latency by ~10-20× for latency-critical applications.

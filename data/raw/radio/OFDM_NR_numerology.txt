@@ -1,0 +1,77 @@
+TITLE: 5G NR OFDM and Flexible Numerology — Physical Layer Fundamentals
+SOURCE: 3GPP TS 38.211, TS 38.213
+DOMAIN: 5G Physical Layer
+════════════════════════════════════════════════════════════════
+
+1. OFDM IN 5G NR
+
+5G NR uses CP-OFDM (Cyclic Prefix OFDM) for both Downlink and Uplink.
+Unlike LTE which used SC-FDMA for UL, NR uses CP-OFDM for UL too,
+simplifying receiver design and enabling flexible MU-MIMO.
+
+DFT-s-OFDM (Single Carrier) is available optionally in UL for coverage
+enhancement (lower PAPR than OFDM).
+
+2. FLEXIBLE NUMEROLOGY (μ parameter)
+
+Subcarrier Spacing (SCS) = 15 × 2^μ kHz
+
+┌────┬────────┬────────────┬─────────────────────────────────────┐
+│ μ  │ SCS    │ Slot dur.  │ Use case                            │
+├────┼────────┼────────────┼─────────────────────────────────────┤
+│ 0  │ 15 kHz │ 1 ms       │ Sub-1GHz FDD coverage               │
+│ 1  │ 30 kHz │ 0.5 ms     │ Sub-6GHz primary (3.5GHz bands)     │
+│ 2  │ 60 kHz │ 0.25 ms    │ Sub-6GHz + FR2 low latency          │
+│ 3  │ 120kHz │ 0.125ms    │ FR2 mmWave data                     │
+│ 4  │ 240kHz │ 0.0625ms   │ FR2 reference signals only          │
+└────┴────────┴────────────┴─────────────────────────────────────┘
+
+Within one slot: 14 OFDM symbols (normal CP) or 12 symbols (extended CP)
+
+3. FRAME STRUCTURE
+
+Radio Frame: 10 ms total
+SubFrame: 1 ms (= 10 per frame, same as LTE)
+Slot: 14 symbols (duration depends on μ)
+Mini-slot: 2, 4, or 7 symbols (for low latency URLLC scheduling)
+
+Slots per subframe: 2^μ
+  μ=0: 1 slot/sf → 10 slots/frame
+  μ=1: 2 slots/sf → 20 slots/frame
+  μ=3: 8 slots/sf → 80 slots/frame
+
+4. CYCLIC PREFIX
+
+Normal CP: ~4.7μs (15kHz), ~2.3μs (30kHz) — standard deployment
+Extended CP: only for μ=2 (60kHz), large cells with high delay spread
+
+CP must exceed maximum excess delay in channel (multipath spread):
+  Indoor: 100-200ns → Normal CP sufficient
+  Urban macro: 1-5μs → Normal CP sufficient
+  Very large cells: up to 20μs → Extended CP needed
+
+5. RESOURCE GRID
+
+Resource Element (RE): 1 subcarrier × 1 OFDM symbol
+Resource Block (RB): 12 consecutive subcarriers (180 kHz at 15kHz SCS)
+
+Bandwidth options (FR1): 5, 10, 15, 20, 25, 30, 40, 50, 60, 80, 90, 100 MHz
+Maximum RBs (100MHz, 30kHz SCS): 273 RBs × 12 = 3276 subcarriers
+
+6. PEAK THROUGHPUT CALCULATION
+
+DL Peak Rate = Ncc × Nrbmax × 12 × Nsym × Q × R × Nlayers / Tslot
+
+Where:
+  Ncc = number of component carriers (up to 16 for NR CA)
+  Nrbmax = max RBs (273 for 100MHz/30kHz)
+  12 = subcarriers per RB
+  Nsym = 12 (data symbols per slot, excluding DMRS etc.)
+  Q = modulation order (8 for 256QAM)
+  R = max code rate (948/1024 ≈ 0.926)
+  Nlayers = MIMO layers (up to 8 in spec, 4 typical)
+  Tslot = slot duration (0.5ms for 30kHz)
+
+Example: 100MHz, 256QAM, 4 layers, 30kHz SCS
+= 273 × 12 × 12 × 8 × 0.926 × 4 / 0.0005
+≈ 3.9 Gbps (theoretical single-carrier DL)

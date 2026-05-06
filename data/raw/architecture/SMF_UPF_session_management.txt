@@ -1,0 +1,63 @@
+TITLE: SMF and UPF — PDU Session Management in 5G
+SOURCE: 3GPP TS 23.501, TS 23.502, TS 29.244 (PFCP)
+DOMAIN: 5G Session Management
+════════════════════════════════════════════════════════════════
+
+1. PDU SESSION CONCEPT
+
+A PDU Session is the logical connection between a UE and a Data Network (DN).
+Types: IPv4, IPv6, IPv4v6, Ethernet, Unstructured.
+Each PDU Session has: PDU Session ID, DNN (Data Network Name), S-NSSAI,
+QoS Flows, QFI (QoS Flow Identifier).
+
+2. PDU SESSION ESTABLISHMENT PROCEDURE
+
+1. UE → AMF: PDU Session Establishment Request (NAS SM, DNN, S-NSSAI)
+2. AMF → SMF: Nsmf_PDUSession_CreateSMContext (selects SMF via NRF)
+3. SMF → UDM: Nudm_SDM_Get (SM subscription data)
+4. SMF → PCF: Npcf_SMPolicyControl_Create (PCC rules)
+5. SMF → UPF: N4 PFCP Session Establishment (forwarding rules)
+6. SMF → AMF: N1N2MessageTransfer (NAS PDU Session Accept + N2 SM info)
+7. AMF → gNB: PDU Session Resource Setup (N2, includes UPF N3 TEID)
+8. gNB → UE: RRC Reconfiguration + PDU Session Establishment Accept
+
+3. PFCP PROTOCOL (SMF ↔ UPF)
+
+PFCP (Packet Forwarding Control Protocol) is the N4 interface protocol.
+Key PFCP session rules:
+- PDR (Packet Detection Rule): match condition for incoming packets
+- FAR (Forwarding Action Rule): what to do with matched packets
+- QER (QoS Enforcement Rule): enforce GBR/MBR bitrates
+- URR (Usage Reporting Rule): traffic measurement and reporting
+- BAR (Buffering Action Rule): buffer DL data for idle UEs
+
+4. MULTI-UPF TOPOLOGY
+
+Uplink Classifier (ULCL): Routes traffic from single PDU session to
+multiple DNs based on traffic descriptor (IP prefix, port).
+
+IPv6 Multi-Homing: UE gets multiple IPv6 prefixes, each anchored at
+different UPF/PSA (PDU Session Anchor).
+
+Local Breakout: UPF deployed close to UE (edge) for low latency.
+Traffic routed locally without traversing central UPF.
+
+5. QoS ARCHITECTURE
+
+QoS Flow: finest granularity for QoS. Identified by QFI (6 bits).
+GBR QoS Flows: guaranteed bit rate. Used for voice, video conferencing.
+Non-GBR flows: best effort. Used for data.
+Default QoS Flow: always present in PDU session (QFI=1 typically).
+
+5QI (5G QoS Identifier): pre-defined QoS characteristics table (3GPP TS 23.501)
+- 5QI=1: Conversational Voice (100ms max delay, 99.9% reliability)
+- 5QI=2: Conversational Video (150ms, 99.9%)
+- 5QI=5: IMS Signaling (100ms, 99.999%)
+- 5QI=80: Low latency eMBB (10ms, 10^-6)
+- 5QI=82: Discrete Automation (10ms, 10^-4)
+- 5QI=83: Electricity Distribution (25ms, 10^-4)
+
+6. IP ADDRESS MANAGEMENT
+SMF assigns IP addresses to UEs from configured IP pools.
+Uses DHCPv4/DHCPv6 relay or acts as DHCP server.
+IPv6 prefix delegation via Router Advertisement.

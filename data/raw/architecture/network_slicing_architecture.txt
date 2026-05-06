@@ -1,0 +1,78 @@
+TITLE: 5G Network Slicing — Complete Technical Reference
+SOURCE: 3GPP TS 23.501, TS 28.530-28.533, ETSI GS NFV
+DOMAIN: 5G Network Slicing
+════════════════════════════════════════════════════════════════
+
+1. NETWORK SLICE CONCEPT
+
+A Network Slice (NS) is a logical network that provides specific network
+capabilities and characteristics. It spans the entire 5G system: RAN, Core, Transport.
+Multiple slices share the same physical infrastructure via virtualization.
+
+2. SLICE TYPES AND S-NSSAI
+
+S-NSSAI (Single Network Slice Selection Assistance Information):
+  - SST (Slice/Service Type): 8 bits
+    * 1 = eMBB (enhanced Mobile Broadband)
+    * 2 = URLLC (Ultra Reliable Low Latency Comm.)
+    * 3 = MIoT (Massive IoT)
+    * 4 = V2X (Vehicle to Everything)
+    * 5-127 = Operator-specific
+  - SD (Slice Differentiator): 24 bits, optional, further differentiates slices
+
+NSSAI: Set of S-NSSAIs. Max 8 per UE.
+
+3. SLICE LIFECYCLE (3GPP TS 28.530)
+
+Phase 1 — Preparation:
+  * Define Network Slice Template (NST) in NSMF
+  * Specify NSSubnet templates for RAN-NSST, CN-NSST, TN-NSST
+  * Allocate resources: compute (vCPU, RAM), storage, spectrum (PRBs)
+
+Phase 2 — Commissioning:
+  * Instantiate Network Slice Instance (NSI)
+  * Create/Reuse Network Slice Subnet Instances (NSSI):
+    - RAN NSSI: radio resources, cell configuration
+    - CN NSSI: NF instances (AMF set, SMF, UPF pool)
+    - TN NSSI: transport path with SLA
+
+Phase 3 — Operation:
+  * Activate slice → UEs can use it
+  * Monitor KPIs: throughput, latency, availability per slice
+  * Auto-scale NF instances based on load (Kubernetes HPA)
+  * Update/modify slice parameters online
+
+Phase 4 — Decommissioning:
+  * Migrate UE sessions to other slices if needed
+  * Release NF instances and resources
+  * Archive slice usage statistics
+
+4. SLICE SELECTION PROCEDURE (NSSF)
+
+1. UE includes Requested NSSAI in Registration Request
+2. AMF invokes NSSF if slice selection needed: Nnssf_NSSelection_Get
+3. NSSF compares Requested NSSAI with Subscribed NSSAI (from UDM)
+4. NSSF returns: Allowed NSSAI, Configured NSSAI, target AMF Set/NRF
+5. AMF assigns Allowed NSSAI to UE
+
+5. RAN SLICING
+
+At gNB level, slice-aware scheduler:
+  * Allocates Physical Resource Blocks (PRBs) per slice
+  * Maximum PRB quota: prevents one slice monopolizing spectrum
+  * Minimum PRB quota: guarantees SLA even under load
+  * Xn Interface: slice-aware for load balancing between gNBs
+
+6. ISOLATION LEVELS
+
+Shared slices: NFs and resources shared (eMBB users, cost-efficient)
+Dedicated slices: Dedicated NF instances (URLLC, critical IoT)
+Hybrid: Shared RAN, dedicated Core (common enterprise deployment)
+
+7. SLICE KPI MONITORING (MDAS/NWDAF)
+Per-slice metrics collected:
+  * DL/UL throughput, PRB utilization
+  * Average/P95 latency, jitter
+  * Connection success rate, handover success
+  * UE count, active PDU sessions
+  * Service availability (99.99% target for critical slices)

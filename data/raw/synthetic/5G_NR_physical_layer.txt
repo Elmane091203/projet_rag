@@ -1,0 +1,75 @@
+TITLE: 5G NR Physical Layer and Radio Technology
+SOURCE: expert
+DOMAIN: Radio Access Network
+
+1. OFDM NUMEROLOGY (3GPP TS 38.211)
+
+5G NR uses a flexible OFDM numerology defined by subcarrier spacing (SCS):
+- mu=0: SCS=15kHz, slot=1ms, used in sub-6GHz (FR1)
+- mu=1: SCS=30kHz, slot=0.5ms, used in sub-6GHz (FR1)
+- mu=2: SCS=60kHz, slot=0.25ms, mixed use
+- mu=3: SCS=120kHz, slot=0.125ms, used in mmWave (FR2)
+- mu=4: SCS=240kHz, slot=0.0625ms, reference signals only
+
+Each slot has 14 OFDM symbols (normal CP) or 12 (extended CP).
+Mini-slots (2,4,7 symbols) allow ultra-low latency scheduling for URLLC.
+
+2. FREQUENCY RANGES
+
+FR1 (sub-6GHz): 410 MHz – 7125 MHz
+  Bands: n1(2.1GHz), n3(1.8GHz), n28(700MHz), n41(2.5GHz), n77/n78(3.5GHz)
+  Max bandwidth: 100 MHz per carrier
+
+FR2 (mmWave): 24.25 GHz – 52.6 GHz
+  Bands: n257(28GHz), n258(26GHz), n260(39GHz), n261(28GHz)
+  Max bandwidth: 400 MHz per carrier
+
+2. MASSIVE MIMO AND BEAMFORMING
+
+Massive MIMO uses 32 to 256 antenna elements at the gNB.
+Active Antenna Unit (AAU) with digital/analog hybrid beamforming.
+
+Types of beamforming:
+- Analog beamforming: single beam, low cost, mmWave use
+- Digital beamforming: per-antenna digital precoder, full flexibility
+- Hybrid: combination, dominant in commercial deployments
+
+MU-MIMO: Simultaneous transmission to multiple UEs using spatial multiplexing.
+Up to 8 layers (rank) in DL for eMBB.
+
+SRS (Sounding Reference Signal): UE transmits in UL for channel estimation.
+In TDD, UL channel = DL channel (reciprocity) → gNB computes DL precoder from SRS.
+
+Gain of 64-element array: ~18 dB over single antenna.
+Typical capacity gain: 3-5x over 4G in urban dense deployments.
+
+3. CHANNEL CODING
+
+LDPC (Low-Density Parity-Check): Used for data channels (PDSCH, PUSCH).
+Replaces Turbo codes of LTE. Near Shannon limit performance.
+Code rates from 1/5 to 8/9. Two base graphs (BG1 for large TB, BG2 for small TB).
+
+Polar Codes: Used for control channels (PDCCH, PBCH, UCI).
+First commercial use of polar codes. Successive cancellation list (SCL) decoding.
+
+4. KEY PHYSICAL CHANNELS
+
+Downlink:
+- PBCH: Broadcast channel (MIB — Master Information Block)
+- PDCCH: Control channel (DCI — Downlink Control Information)
+- PDSCH: Data channel (user plane)
+- CSI-RS: Channel state information reference signal
+- SSB (SS/PBCH Block): Synchronization and system information
+
+Uplink:
+- PRACH: Random access channel
+- PUSCH: Data channel
+- PUCCH: Control (HARQ-ACK, SR, CSI)
+- SRS: Sounding reference signal
+
+5. LINK BUDGET (Typical FR1 3.5 GHz)
+
+gNB TX power: 46 dBm (200W), UE TX power: 23 dBm
+Path loss model: FSPL + shadowing (3GPP UMa model)
+Required SINR for 64-QAM 5/6: ~22 dB
+Coverage radius: ~500m urban, ~2km suburban at 3.5 GHz

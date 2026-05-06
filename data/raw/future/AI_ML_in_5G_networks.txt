@@ -1,0 +1,96 @@
+TITLE: AI and Machine Learning in 5G Networks — NWDAF, RIC xApps, O-RAN AI
+SOURCE: 3GPP TS 23.288, O-RAN AI/ML WG, ETSI ENI
+DOMAIN: AI/ML in Telecommunications
+════════════════════════════════════════════════════════════════
+
+1. AI/ML IN 5G NETWORK ARCHITECTURE
+
+3GPP defines AI/ML framework centered on NWDAF (Network Data Analytics Function).
+NWDAF collects data from all 5GC NFs and provides analytics/predictions.
+
+AI/ML Use Cases in 5GC (3GPP TS 23.288):
+  A. Network load analytics (per NF, per slice, per area)
+  B. Network performance analytics (QoS, throughput prediction)
+  C. Abnormal behavior detection (UE anomalies, NF failures)
+  D. Slice SLA prediction and assurance
+  E. UE mobility prediction (ML-based trajectory prediction)
+  F. Congestion prediction (anticipate and prevent)
+
+2. NWDAF ARCHITECTURE
+
+NWDAF Services:
+  - Nnwdaf_AnalyticsSubscription: subscribe to analytics reports
+  - Nnwdaf_AnalyticsInfo: immediate analytics query
+  - Nnwdaf_MLModelProvision: provide/train ML models
+
+Data collection:
+  - OAM (Operation, Administration, Maintenance): performance counters
+  - NF events: AMF, SMF, PCF push relevant events
+  - UDR: subscriber data for personalized predictions
+  - AF: application-layer metrics
+
+Release 17 NWDAF enhancements:
+  - MTLTF (Model Training LTF) / MLTF (Model Learning Transfer Function)
+  - Federated learning: privacy-preserving distributed model training
+  - Multiple NWDAFs: hierarchical (local + regional + national)
+
+3. AI/ML IN O-RAN (RIC xAPPS)
+
+Near-RT RIC xApps powered by ML:
+
+Traffic Steering:
+  Input: per-UE RSRP, throughput, PRB usage, load reports
+  Model: DQN (Deep Q-Network) or LSTM for cell selection
+  Output: A1 policy → xApp steers UE to optimal cell
+  Gain: 10-20% capacity improvement in loaded networks
+
+MCS/Scheduling Optimization:
+  Input: CQI history, BLER, buffer status
+  Model: Contextual bandit or online RL
+  Output: preemptive MCS selection (ahead of AMC feedback)
+  Gain: 5-10% throughput improvement, 20% HARQ retransmission reduction
+
+Predictive Handover:
+  Input: UE velocity, trajectory, signal trends
+  Model: GRU (Gated Recurrent Unit) sequence prediction
+  Output: prepare target cell before threshold trigger
+  Gain: 40% reduction in handover failures at high speed
+
+Energy Saving:
+  Input: per-cell PRB usage (time series), UE count, traffic forecast
+  Model: Random Forest for sleep scheduling decision
+  Output: cell carrier shutdown schedule (off-peak periods)
+  Gain: 10-30% energy saving with <1% throughput impact
+
+4. AI/ML CHALLENGES IN TELECOM
+
+Data Quality:
+  - Missing counters, incorrect timestamps, vendor differences
+  - Data silos: RAN, Core, transport managed separately
+  - Privacy: UE data, call records (GDPR compliance)
+
+Model Drift:
+  - Network topology changes (new sites, spectrum refarming)
+  - Traffic pattern changes (COVID effect, major events)
+  - Requires continuous model retraining (MLOps pipeline)
+
+Real-Time Constraints:
+  - Near-RT RIC: decisions every 10-100ms
+  - Deep NNs may be too slow: compressed models (pruning, quantization)
+  - Edge inference: model deployed to gNB/O-DU (TensorFlow Lite)
+
+Explainability (XAI):
+  - Network engineers need to understand why AI made a decision
+  - Regulatory requirements (EU AI Act): explainable automated decisions
+  - LIME, SHAP for feature importance in telecom ML
+
+5. FEDERATED LEARNING IN TELECOM
+
+Cross-silo FL: multiple operators collaborate without sharing raw data
+  - Train global model (e.g., channel predictor) across operators
+  - Privacy: only model gradients shared, not call records
+  - Challenge: non-IID data distributions across operators
+
+Cross-device FL: millions of UEs train model locally
+  - Application: next-word prediction, channel feedback compression
+  - Challenge: communication overhead, device availability

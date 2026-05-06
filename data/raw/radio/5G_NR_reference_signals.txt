@@ -1,0 +1,70 @@
+TITLE: 5G NR Reference Signals — SSB, CSI-RS, DMRS, SRS, PTRS
+SOURCE: 3GPP TS 38.211, TS 38.213, TS 38.214
+DOMAIN: 5G Physical Layer — Reference Signals
+════════════════════════════════════════════════════════════════
+
+1. SS/PBCH BLOCK (SSB)
+
+Function: Synchronization, cell selection, initial access, beam management
+Composition:
+  - PSS (Primary Synchronization Signal): ZC sequence, cell group detection
+  - SSS (Secondary Synchronization Signal): M-sequence, PCI detection
+  - PBCH (Physical Broadcast Channel): MIB (Master Information Block)
+  - DMRS for PBCH
+
+SSB periodicity: 5, 10, 20, 40, 80, 160 ms (default 20ms)
+Max SSBs per burst (beam sweep):
+  FR1 (sub-3GHz): 4 SSBs → 4 beam directions
+  FR1 (3-7.125GHz): 8 SSBs
+  FR2 (mmWave): 64 SSBs → fine-grained beam sweep
+
+SSB occupies: 4 OFDM symbols × 240 subcarriers = 20 RBs
+
+2. CHANNEL STATE INFORMATION RS (CSI-RS)
+
+Function: Channel estimation for beamforming, beam management, CSI acquisition
+Types:
+  NZP-CSI-RS: Active power, for channel measurement
+  ZP-CSI-RS: Zero power, for interference measurement (IMR)
+  CSI-IM (Interference Measurement): UE measures interference
+
+Configuration: 1, 2, 4, 8, 12, 16, 24, 32 ports (antenna ports)
+Periodicity: 5-640 slots, or aperiodic (triggered by DCI)
+Overhead: 0.5-2% of resources (configurable to minimize waste)
+
+3. DEMODULATION RS (DMRS)
+
+Function: Channel estimation for data/control demodulation
+Locations:
+  PDSCH DMRS: symbols 2, 3, 11 (front-loaded, Type A) or flexible (Type B)
+  PUSCH DMRS: front-loaded (position 0 or 2)
+  PBCH DMRS: within SSB
+  PDCCH DMRS: within CORESET (Control Resource Set)
+
+DMRS ports: up to 8 for PDSCH (one per MIMO layer)
+Overhead: ~7-14% of REs depending on configuration
+
+4. SOUNDING RS (SRS) — Uplink
+
+Function: UL channel sounding for:
+  - UL channel estimation (AMC)
+  - DL reciprocity-based beamforming (TDD)
+  - Antenna port switching / multi-TRP
+
+Configuration: 1, 2, 4 antenna ports
+Bandwidth: configurable (partial or full bandwidth)
+Periodicity: 1-2560 slots, or aperiodic (DCI triggered)
+
+TDD Reciprocity: gNB estimates DL channel from UL SRS →
+used for downlink precoder selection in massive MIMO without UE feedback
+
+5. PHASE TRACKING RS (PTRS) — mmWave
+
+Function: Phase Noise Compensation (critical at mmWave frequencies)
+  - High-frequency oscillators have significant phase noise
+  - PTRS tracks and corrects common phase error (CPE)
+
+Density: configurable (1 RE per 2-4 subcarriers in frequency,
+         every OFDM symbol in time for severe phase noise)
+Enable condition: only when UE reports high scheduled MCS (≥ MCS16)
+  and high SCS (≥ 60kHz)

@@ -1,0 +1,71 @@
+TITLE: 5G-AKA Authentication — Detailed Protocol Flow and Key Hierarchy
+SOURCE: 3GPP TS 33.501, TS 33.102
+DOMAIN: 5G Security and Authentication
+════════════════════════════════════════════════════════════════
+
+1. OVERVIEW
+
+5G Authentication and Key Agreement (5G-AKA) is the primary authentication
+mechanism in 5G. It is derived from EPS-AKA (4G) with critical enhancements.
+
+Key improvements over 4G EPS-AKA:
+  a) SUPI protection: SUPI never sent in clear → SUCI used
+  b) Home control: AUSF verifies authentication from home network side
+  c) Binding to serving network: prevents fake base station MitM attacks
+  d) SEAF contribution to key derivation
+
+2. SUBSCRIPTION IDENTIFIERS
+
+SUPI (Subscription Permanent Identifier): private, never sent OTA
+  Format: IMSI (MCC+MNC+MSIN, 15 digits) or NAI
+  Only revealed to home network (AUSF/UDM)
+
+SUCI (Subscription Concealed Identifier): sent over the air
+  SUPI encrypted with home network public key
+  Scheme: ECIES (Elliptic Curve Integrated Encryption Scheme)
+  Curve: X25519 or NIST P-256
+  UE uses HN (Home Network) public key embedded in USIM
+
+GUTI (Globally Unique Temporary ID): 5G-GUTI used after first registration
+  Refreshed at each new registration to prevent tracking
+
+3. 5G-AKA PROCEDURE
+
+Pre-condition: UE registered, AMF has SUCI.
+
+1. AMF → AUSF: Nausf_UEAuthentication_Authenticate Request (SUCI, SNID)
+2. AUSF → UDM: Nudm_UEAuthentication_Get (SUCI)
+3. UDM: decrypts SUCI → SUPI, generates Authentication Vector (AV)
+   AV = (RAND, AUTN, XRES*, KAUSF)
+   AUTN = SQN⊕AK || AMF || MAC (proves network authenticity)
+   XRES* = HMAC-SHA256(CK||IK, "5G AKA" || SNID || RAND || XRES)
+
+4. UDM → AUSF: returns RAND, AUTN, XRES*, KAUSF
+5. AUSF stores XRES*, computes HXRES* = HMAC-SHA256(XRES*, RAND)
+6. AUSF → AMF: RAND, AUTN, HXRES*
+7. AMF → UE: Authentication Request (RAND, AUTN) — via NAS
+
+8. UE verifies AUTN:
+   - Derives CK, IK from RAND and K (on USIM)
+   - Verifies MAC, checks SQN freshness
+   - Computes RES* = HMAC-SHA256(CK||IK, "5G AKA" || SNID || RAND || RES)
+   - KAUSF = HMAC-SHA256(CK||IK, "5G AKA" || SNN || SQN⊕AK)
+
+9. UE → AMF: Authentication Response (RES*)
+10. AMF computes HRES* = HMAC-SHA256(RES*, RAND), compares with HXRES*
+    → If match: AMF considers authentication successful (local check)
+11. AMF → AUSF: Authentication Confirmation (RES*)
+12. AUSF: compares RES* with XRES* → Home verification
+    → If match: AUSF sends KSEAF to AMF
+    → KSEAF = HMAC-SHA256(KAUSF, "KSEAF" || SNID)
+
+4. KEY HIERARCHY (after 5G-AKA)
+
+KAUSF → KSEAF → KAMF → {KNASenc, KNASint, KgNB}
+                    ↓
+              KgNB → {KRRCenc, KRRCint, KUPenc, KUPint}
+                    (RRC: Radio Resource Control)
+                    (UP: User Plane)
+
+Horizontal key derivation (HKD): same AMF, new KeNB per cell
+Vertical key derivation (HO): new KgNB derived for target cell

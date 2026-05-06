@@ -1,0 +1,96 @@
+TITLE: 5G Network KPIs and Performance Benchmarks
+SOURCE: ITU-R IMT-2020 Requirements, 3GPP TR 38.913, GSMA
+DOMAIN: 5G Network Performance
+════════════════════════════════════════════════════════════════
+
+1. IMT-2020 MINIMUM REQUIREMENTS (ITU-R M.2410)
+
+┌─────────────────────────────┬─────────────────────┬───────────┐
+│ KPI                         │ eMBB                │ URLLC     │
+├─────────────────────────────┼─────────────────────┼───────────┤
+│ Peak DL data rate           │ 20 Gbps             │ —         │
+│ Peak UL data rate           │ 10 Gbps             │ —         │
+│ Peak spectral efficiency DL │ 30 bps/Hz           │ —         │
+│ Peak spectral efficiency UL │ 15 bps/Hz           │ —         │
+│ User experienced rate DL    │ 100 Mbps            │ —         │
+│ User experienced rate UL    │ 50 Mbps             │ —         │
+│ 5th percentile UE rate      │ 0.1 bps/Hz (DL)     │ —         │
+│ Average spectral eff. DL    │ 7.8 bps/Hz (UMa)    │ —         │
+│ Latency (user plane)        │ 4 ms                │ 1 ms      │
+│ Latency (control plane)     │ 20 ms               │ 20 ms     │
+│ Reliability                 │ —                   │ 99.999%   │
+│ Connection density          │ 1,000,000/km²        │ —         │
+│ Mobility                    │ 500 km/h            │ —         │
+│ Area traffic capacity       │ 10 Mbps/m²          │ —         │
+│ Energy efficiency           │ —                   │ —         │
+└─────────────────────────────┴─────────────────────┴───────────┘
+
+2. COMMERCIAL DEPLOYMENT KPIs
+
+Network Availability:
+  Target: 99.999% (5 nines) for critical slices
+  Measurement: per cell, per hour, per slice
+  Formula: (Available_time / Total_time) × 100%
+
+Coverage:
+  5G NR Coverage Probability: % of service area with 5G signal
+  Target: 80% outdoor urban, 60% indoor
+  Measurement: Drive test + RSRP maps, CQT (Call Quality Test)
+
+Accessibility (Call/Session Setup):
+  PDU Session Establishment Success Rate (PSSR):
+    PSSR = (Successful_PDU_Setup / Attempted_PDU_Setup) × 100%
+    Target: >99.5%
+  Registration Success Rate > 99%
+
+Retainability:
+  PDU Session Drop Rate:
+    Drop Rate = (Dropped_Sessions / Established_Sessions) × 100%
+    Target: <0.5%
+
+Throughput:
+  Downlink: Median 100-500 Mbps (urban, 3.5GHz, 64T64R)
+  Uplink: Median 30-100 Mbps
+  Measured: Per active UE, per cell, per hour
+
+Latency:
+  User Plane (URLLC): <1ms air interface
+  User Plane (eMBB): <4ms air interface
+  E2E (UE to application server): 10-30ms typical public network
+
+3. RAN KPIs
+
+PRB Utilization: % of Physical Resource Blocks used
+  Formula: Used_PRBs / Available_PRBs × 100%
+  Alert threshold: >80% → capacity congestion risk
+
+Cell Average RSRP (Reference Signal Received Power):
+  Good: > -95 dBm
+  Acceptable: -95 to -110 dBm
+  Poor: < -110 dBm
+
+SINR (Signal-to-Interference-plus-Noise Ratio):
+  Excellent: > 20 dB (256QAM, max throughput)
+  Good: 10-20 dB (64QAM-256QAM)
+  Poor: < 0 dB (cell edge, QPSK only)
+
+Handover Success Rate:
+  Target: >98.5%
+  HO Failure causes: radio link failure, missing neighbor, timing
+
+4. NETWORK MANAGEMENT TOOLS
+
+SON (Self-Organizing Networks):
+  Self-Configuration: automatic parameter setup (PCI, TX power)
+  Self-Optimization: ANR (Auto Neighbor Relations), MRO (Mobility Robustness)
+  Self-Healing: automatic fault detection and recovery
+
+AI/ML Analytics (NWDAF):
+  Predictive congestion control
+  Anomaly detection (fraud, faults)
+  Slice SLA assurance
+  Energy saving algorithms
+
+Drive Testing vs CrowdSourcing:
+  MDT (Minimization of Drive Tests): UE reports RSRP/RSRQ automatically
+  Crowd-sourced: operator apps collect measurements from user devices

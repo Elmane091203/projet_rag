@@ -1,0 +1,67 @@
+TITLE: 5G Security Architecture and Protocols
+SOURCE: expert
+DOMAIN: Security
+
+1. SECURITY ARCHITECTURE (3GPP TS 33.501)
+
+5G introduces significant security improvements over 4G:
+- SUPI (Subscriber Permanent Identifier) replaces IMSI, never sent in clear
+- SUCI (Subscriber Concealed Identifier): SUPI encrypted with home network public key
+- Home network authentication: bidirectional, not just network authenticating UE
+- Unified Authentication Framework: 5G-AKA and EAP-AKA'
+
+2. 5G-AKA PROCEDURE STEP BY STEP
+
+Step 1: UE sends Registration Request with SUCI to AMF.
+  SUCI = Protection Scheme ID || Home Network ID || Encrypted MSIN
+  Encryption uses ECIES (Elliptic Curve Integrated Encryption Scheme)
+  with the home network's public key (X25519 or secp256r1).
+
+Step 2: AMF sends Nausf_UEAuthentication_Authenticate to AUSF.
+  AUSF requests authentication vectors from UDM (Nudm_UEAuthentication_Get).
+
+Step 3: UDM decrypts SUCI to recover SUPI.
+  Generates Authentication Vector (AV): RAND, AUTN, XRES*, KAUSF.
+  XRES* = SHA-256(CK' || IK' || "AUSF" || RAND || XRES)
+  HXRES* = SHA-256(RAND || XRES*) — for AMF to verify without seeing XRES*
+
+Step 4: AUSF stores XRES*, sends RAND and AUTN to AMF.
+  AMF stores HXRES* for local verification.
+
+Step 5: AMF sends Authentication Request (RAND, AUTN) to UE via NAS.
+
+Step 6: UE verifies AUTN (network authentication) using USIM.
+  Computes RES* from RAND using K (secret key on USIM).
+  Sends RES* back to AMF.
+
+Step 7: AMF computes HRES* = SHA-256(RAND || RES*) and compares with HXRES*.
+  If match: AMF sends RES* to AUSF.
+
+Step 8: AUSF compares RES* with XRES*. If match: authentication success.
+  AUSF derives KSEAF and sends to AMF.
+  AMF derives KAMF → KgNB → KRRCint, KRRCenc, KUPint, KUPenc.
+
+3. KEY HIERARCHY
+
+KAUSF (256-bit, derived in UDM/UE from CK, IK)
+  └─ KSEAF (derived by AUSF, sent to AMF)
+       └─ KAMF (derived from KSEAF, stored in AMF)
+            ├─ KgNB (sent to gNB at connection setup)
+            │    ├─ KRRCint / KRRCenc (RRC integrity/ciphering)
+            │    └─ KUPint / KUPenc (user plane integrity/ciphering)
+            └─ Knas_int / Knas_enc (NAS integrity/ciphering)
+
+4. NAS AND AS SECURITY
+
+NAS security: AES-128-EIA2/EEA2 or NIA2/NEA2, also 256-bit SNOW3G, ZUC.
+AS (Access Stratum) security: Same algorithms between UE and gNB.
+Integrity protection of user plane (KUPint): Optional in LTE, mandatory for
+critical services in 5G (e.g., URLLC, V2X).
+
+5. THREATS AND MITIGATIONS
+
+IMSI Catcher (Stingray): Mitigated by SUCI — SUPI never sent in clear.
+Bidding-down attacks: NAS security context prevents downgrade to 2G/3G.
+Rogue base station: Network authentication (AUTN verification) prevents fake gNB.
+Denial of Service: AMF rate limiting, SUCI prevents SUPI harvesting at scale.
+Inter-NF communication: All SBI traffic uses TLS 1.2+ with mutual authentication.

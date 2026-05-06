@@ -1,0 +1,81 @@
+TITLE: 5G QoS Framework — QoS Flows, 5QI, AMBR, GBR/Non-GBR
+SOURCE: 3GPP TS 23.501 Section 5.7, TS 23.503
+DOMAIN: 5G Quality of Service
+════════════════════════════════════════════════════════════════
+
+1. QOS HIERARCHY IN 5G
+
+PDU Session → QoS Flows → DRBs (Data Radio Bearers)
+
+PDU Session AMBR (Aggregate Maximum Bit Rate):
+  - Per-PDU-session bandwidth cap
+  - Enforced by UPF (downlink) and UE (uplink)
+  - Example: 100 Mbps AMBR for eMBB PDU session
+
+UE-AMBR:
+  - Per-UE aggregate across all non-GBR flows
+  - Set by subscription (UDM)
+
+2. QoS FLOW
+
+Finest granularity for QoS treatment.
+Identified by: QFI (QoS Flow Identifier, 6 bits: 0-63)
+Characteristics defined by QoS Profile containing:
+  - 5QI: pre-defined QoS characteristic
+  - Allocation and Retention Priority (ARP)
+  - For GBR flows: GFBR (Guaranteed Flow Bit Rate), MFBR
+  - For GBR flows: Notification Control, Maximum Packet Loss Rate
+
+3. QoS FLOWS AND DRBs
+
+QoS Flow to DRB mapping (NAS QoS rules):
+  Multiple QoS flows can be multiplexed on one DRB
+  Reflective QoS: UE mirrors DL QoS rule to UL automatically
+
+QoS Rule: specifies packet filter (IP 5-tuple) → QFI mapping
+
+4. 5QI TABLE (3GPP TS 23.501 Table 5.7.4-1)
+
+┌──────┬──────────┬──────────┬─────────┬──────────────────────────┐
+│ 5QI  │ Resource │ Priority │Delay(ms)│ Example Service          │
+├──────┼──────────┼──────────┼─────────┼──────────────────────────┤
+│ 1    │ GBR      │ 20       │ 100     │ Conversational Voice     │
+│ 2    │ GBR      │ 40       │ 150     │ Conversational Video     │
+│ 3    │ GBR      │ 30       │ 50      │ Real Time Gaming         │
+│ 4    │ GBR      │ 50       │ 300     │ Non-Conv Video (buffered)│
+│ 5    │ Non-GBR  │ 10       │ 100     │ IMS Signaling            │
+│ 6    │ Non-GBR  │ 60       │ 300     │ Video (TCP-based)        │
+│ 7    │ Non-GBR  │ 70       │ 100     │ Voice, Video, Gaming     │
+│ 8    │ Non-GBR  │ 80       │ 300     │ Video (TCP-based)        │
+│ 9    │ Non-GBR  │ 90       │ 300     │ Default bearer (internet)│
+│ 69   │ Non-GBR  │ 5        │ 60      │ Mission Critical Push-to-│
+│ 70   │ Non-GBR  │ 55       │ 200     │ Mission Critical Data    │
+│ 79   │ Non-GBR  │ 65       │ 50      │ V2X messages             │
+│ 80   │ Non-GBR  │ 68       │ 10      │ Low Latency eMBB         │
+│ 82   │ GBR-URLL │ 19       │ 10      │ Discrete Automation      │
+│ 83   │ GBR-URLL │ 22       │ 10      │ Electricity Distribution │
+│ 84   │ GBR-URLL │ 24       │ 30      │ Intelligent Transport    │
+│ 85   │ GBR-URLL │ 21       │ 5       │ Remote Driving Control   │
+└──────┴──────────┴──────────┴─────────┴──────────────────────────┘
+
+5. POLICY AND CHARGING CONTROL (PCC)
+
+PCF provides PCC Rules to SMF:
+  - Service data flow (SDF) filters
+  - QoS parameters (5QI, ARP, GBR)
+  - Charging parameters (online/offline)
+  - Gating control (allow/block traffic)
+
+Dynamic PCC: AF (e.g., IMS P-CSCF) triggers QoS modification
+  during call setup → PCF pushes updated PCC rules to SMF in real-time.
+
+6. URLLC QoS REQUIREMENTS
+
+Latency budget breakdown (1ms air interface target):
+  PHY processing: 0.2ms
+  HARQ RTT: 0.4ms
+  Scheduling: 0.2ms
+  Queue: 0.1ms
+  → Total: <1ms air interface
+
+E2E latency (1ms AI + transport + server) target: 5-20ms typical

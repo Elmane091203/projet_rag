@@ -1,0 +1,87 @@
+TITLE: O-RAN Alliance Architecture — Open RAN Technical Specifications
+SOURCE: O-RAN Alliance Specifications (O-RAN.WG1, WG2, WG4)
+DOMAIN: Open RAN
+════════════════════════════════════════════════════════════════
+
+1. O-RAN OVERVIEW
+
+O-RAN Alliance (founded 2018, 300+ members) defines open, interoperable,
+and intelligent RAN architecture. Goals:
+  - Disaggregate RAN hardware and software
+  - Multi-vendor interoperability (open interfaces)
+  - Cloud-native deployment
+  - AI/ML-driven RAN optimization via RIC
+
+2. O-RAN FUNCTIONAL DECOMPOSITION
+
+Traditional gNB → Split into 3 logical nodes:
+
+O-RU (Open Radio Unit):
+  - Lower PHY: FFT/iFFT, cyclic prefix, digital predistortion
+  - RF: DAC/ADC, power amplifier, antenna interface
+  - Open Fronthaul interface to O-DU
+
+O-DU (Open Distributed Unit):
+  - Upper PHY: channel coding, rate matching, scrambling
+  - MAC: scheduling, HARQ, random access
+  - RLC: segmentation, ARQ
+  - Connected to O-RU via Open Fronthaul (7-2x split)
+  - Connected to O-CU via F1 interface
+
+O-CU (Open Central Unit):
+  O-CU-CP: RRC (Radio Resource Control), PDCP-C
+  O-CU-UP: PDCP-U (User Plane), SDAP
+  E1 interface between O-CU-CP and O-CU-UP
+  Xn interface to neighboring O-CUs
+  N2/N3 to 5GC (AMF/UPF)
+
+3. RIC — RAN INTELLIGENT CONTROLLER
+
+Non-RT RIC (>1s control loop):
+  - Runs on service management and orchestration (SMO) layer
+  - Hosts rApps (radio applications): ML model training, long-term policy
+  - A1 interface: policy guidance to Near-RT RIC
+  - Collects telemetry, trains models
+
+Near-RT RIC (10ms - 1s control loop):
+  - Runs xApps (near-real-time applications)
+  - E2 interface: to O-DU, O-CU for real-time KPI collection and control
+  - Use cases:
+    * QoS Optimization xApp: per-UE MCS/PRB adjustment
+    * Traffic Steering xApp: load balancing between cells
+    * Anomaly Detection xApp: fraud/fault detection
+    * Energy Saving xApp: cell sleep mode scheduling
+
+4. OPEN FRONTHAUL (7-2x SPLIT)
+
+O-RAN WG4 Open Fronthaul specifications:
+  - C-Plane: control messages (IQ data scheduling, beam forming vectors)
+  - U-Plane: IQ data samples (digitized RF)
+  - S-Plane: synchronization (1588v2 PTP, SyncE)
+  - M-Plane: management (NETCONF/YANG)
+
+Latency requirement: <100μs one-way
+Bandwidth: 25 Gbps for 100MHz, 64T64R antenna
+
+5. CLOUD RAN (vRAN/ORAN)
+
+O-DU on COTS servers:
+  - Intel x86 with FPGAs or Smart NICs for real-time processing
+  - DPDK (Data Plane Development Kit) for packet processing
+  - Accelerator cards: Intel ACC100 (LDPC/Turbo FEC)
+  - OS: low-latency Linux (RT-patch, PREEMPT_RT)
+
+Deployment on Kubernetes:
+  - O-DU: StatefulSet with guaranteed CPU/memory (QoS class)
+  - O-CU: stateless microservices (Horizontal Pod Autoscaling)
+  - O-RU: hardware appliance (cannot virtualize RF)
+
+6. MULTI-VENDOR INTEROPERABILITY
+
+Challenges:
+  - Interoperability testing at OTIC (Open Testing Integration Centers)
+  - Performance parity with integrated solutions: 10-15% throughput gap
+  - Fronthaul synchronization precision requirements
+
+O-RAN plugfest events: quarterly testing of multi-vendor combinations
+Conformance testing: TE&IV (Test & Integration) Working Groups

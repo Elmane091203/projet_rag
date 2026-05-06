@@ -1,0 +1,70 @@
+TITLE: Network Slicing in 5G — Technical Deep Dive
+SOURCE: expert
+DOMAIN: Network Slicing
+
+1. CONCEPT AND MOTIVATION
+
+Network slicing allows multiple logical networks (slices) to run on a shared
+physical infrastructure. Each slice is an isolated end-to-end network with
+specific QoS, security, and topology characteristics.
+
+Key driver: different verticals need radically different network properties:
+- eMBB (video streaming): high throughput, moderate latency
+- URLLC (factory automation): ultra-low latency 1ms, 99.999% reliability
+- mMTC (smart city sensors): massive device density, low data rate, long battery
+
+2. S-NSSAI STRUCTURE (3GPP TS 23.501 clause 5.15)
+
+S-NSSAI = SST (Slice/Service Type, 8 bits) + SD (Slice Differentiator, 24 bits optional)
+
+Standardized SST values:
+- SST=1: eMBB (Enhanced Mobile Broadband)
+- SST=2: URLLC (Ultra-Reliable Low-Latency Communications)
+- SST=3: MIoT (Massive IoT)
+- SST=4: V2X (Vehicle-to-Everything)
+
+SD allows differentiation within same SST (e.g., SST=1, SD=0x000001 for operator A,
+SST=1, SD=0x000002 for MVNO B).
+
+NSSAI = set of S-NSSAIs. Types:
+- Requested NSSAI: UE sends in Registration Request
+- Allowed NSSAI: AMF returns based on subscription and operator policy
+- Configured NSSAI: Provisioned in UE for a PLMN
+
+3. SLICE SELECTION PROCEDURE
+
+1. UE includes Requested NSSAI in Registration Request.
+2. AMF queries NSSF (Nnssf_NSSelection_Get) with: Requested NSSAI, PLMN ID,
+   TAI (Tracking Area Identity), subscription info from UDM.
+3. NSSF returns: Allowed NSSAI, Target AMF set (if AMF needs to change),
+   NRF where slice-specific NFs are registered.
+4. AMF selects appropriate SMF for each slice (via NRF query filtered by S-NSSAI).
+5. SMF selects UPF specific to the slice.
+
+4. RAN SLICING
+
+At the gNB level, slicing is implemented via:
+- PRB (Physical Resource Block) partitioning per slice
+- Scheduling priorities per S-NSSAI
+- QoS flow mapping to DRBs (Data Radio Bearers)
+
+3GPP Release 17 adds RAN slice admission control and slice-aware handover.
+O-RAN enables slice-specific xApps for RIC-based radio resource management.
+
+5. END-TO-END SLICE ISOLATION
+
+Control plane: Dedicated or shared AMF, SMF, PCF per slice.
+User plane: Dedicated UPF per slice for strong isolation (e.g., regulatory).
+Transport: FlexE or MPLS-TE for slice-aware transport.
+Security: Separate security context per slice; URLLC slices use UP integrity protection.
+
+6. NETWORK SLICE AS A SERVICE (NSaaS)
+
+Operators can expose slice management APIs (3GPP TS 28.541 NRM, GSMA NG.116).
+Enterprise customers provision slices via NaaS portals.
+SLA parameters: throughput guarantee, latency bound, availability target.
+
+Example SLA for URLLC factory slice:
+- DL throughput guaranteed: 10 Mbps per device
+- UL latency: <5ms 99.99th percentile
+- Availability: 99.9999% (six nines)

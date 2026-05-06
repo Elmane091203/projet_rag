@@ -1,0 +1,78 @@
+{
+  "generated_at": "2026-05-06 14:45:29.405169",
+  "categories": {
+    "architecture": {
+      "count": 6,
+      "files": [
+        "data\\raw\\architecture\\5GS_overall_architecture.txt",
+        "data\\raw\\architecture\\AMF_deep_dive.txt",
+        "data\\raw\\architecture\\SMF_UPF_session_management.txt",
+        "data\\raw\\architecture\\network_slicing_architecture.txt",
+        "data\\raw\\architecture\\5G_handover_procedures.txt",
+        "data\\raw\\architecture\\non_standalone_vs_standalone.txt"
+      ]
+    },
+    "radio": {
+      "count": 6,
+      "files": [
+        "data\\raw\\radio\\OFDM_NR_numerology.txt",
+        "data\\raw\\radio\\massive_MIMO_beamforming.txt",
+        "data\\raw\\radio\\5G_frequency_bands.txt",
+        "data\\raw\\radio\\channel_coding_modulation.txt",
+        "data\\raw\\radio\\5G_NR_reference_signals.txt",
+        "data\\raw\\radio\\5G_link_budget_coverage.txt"
+      ]
+    },
+    "protocols": {
+      "count": 4,
+      "files": [
+        "data\\raw\\protocols\\NAS_protocol_5G.txt",
+        "data\\raw\\protocols\\3GPP_release_roadmap.txt",
+        "data\\raw\\protocols\\LTE_5G_interworking.txt",
+        "data\\raw\\protocols\\QoS_5G_framework.txt"
+      ]
+    },
+    "security": {
+      "count": 2,
+      "files": [
+        "data\\raw\\security\\5G_authentication_5GAKA.txt",
+        "data\\raw\\security\\5G_network_security_threats.txt"
+      ]
+    },
+    "edge_iot": {
+      "count": 3,
+      "files": [
+        "data\\raw\\edge_iot\\MEC_architecture.txt",
+        "data\\raw\\edge_iot\\NB_IoT_eMTC.txt",
+        "data\\raw\\edge_iot\\V2X_5G_automotive.txt"
+      ]
+    },
+    "private_5g": {
+      "count": 1,
+      "files": [
+        "data\\raw\\private_5g\\private_5G_networks.txt"
+      ]
+    },
+    "operations": {
+      "count": 2,
+      "files": [
+        "data\\raw\\operations\\5G_KPIs_performance.txt",
+        "data\\raw\\operations\\O-RAN_architecture.txt"
+      ]
+    },
+    "future": {
+      "count": 2,
+      "files": [
+        "data\\raw\\future\\6G_vision_requirements.txt",
+        "data\\raw\\future\\AI_ML_in_5G_networks.txt"
+      ]
+    },
+    "regional": {
+      "count": 1,
+      "files": [
+        "data\\raw\\regional\\5G_Africa_deployment.txt"
+      ]
+    }
+  },
+  "total_docs": 27
+}

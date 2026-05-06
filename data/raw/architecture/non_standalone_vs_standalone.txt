@@ -1,0 +1,81 @@
+TITLE: 5G NSA vs SA — Deployment Options and Migration Path
+SOURCE: 3GPP TR 38.801, TS 38.300
+DOMAIN: 5G Deployment Strategies
+════════════════════════════════════════════════════════════════
+
+1. NON-STANDALONE (NSA) — OPTION 3x (EN-DC)
+
+Architecture: 5G NR radio + 4G LTE core (EPC)
+Master Node: LTE eNB (eMaster Node, MN)
+Secondary Node: 5G NR gNB (SN)
+Core: EPC (MME, S-GW, P-GW)
+
+E-UTRA NR Dual Connectivity (EN-DC):
+  * LTE provides control plane anchor
+  * NR provides additional user plane capacity
+  * UE connected to both LTE and NR simultaneously
+  * LTE: signaling + coverage guarantee
+  * NR: high throughput boost
+
+Advantages:
+  ✔ Fast deployment (reuses 4G core investment)
+  ✔ Coverage guarantee via LTE
+  ✔ Higher throughput vs 4G-only
+  ✔ Lower CAPEX initially
+
+Limitations:
+  ✗ Cannot exploit 5GC features (slicing, URLLC, MEC)
+  ✗ 5G KPIs limited by 4G core capabilities
+  ✗ Latency limited by 4G core (~10-20ms)
+  ✗ Two-radio power consumption
+
+2. STANDALONE (SA) — OPTION 2
+
+Architecture: 5G NR radio + 5G Core (5GC)
+Full 5G architecture: AMF, SMF, UPF, PCF, UDM, etc.
+Native support for: network slicing, URLLC, MEC, service-based architecture.
+
+Advantages:
+  ✔ Full 5G feature set unlocked
+  ✔ URLLC latency: 1ms air interface
+  ✔ Network slicing operational
+  ✔ Edge computing (UPF at edge)
+  ✔ Improved security (SUCI, unified auth)
+  ✔ Independent scaling of NFs
+
+Limitations:
+  ✗ Higher deployment cost (new 5GC infrastructure)
+  ✗ Coverage initially limited to 5G footprint
+  ✗ Requires 5G SIM (USIM with 5G credentials)
+
+3. OTHER OPTIONS
+
+Option 5: NR radio + EPC (rare, 5G radio without 5G core)
+Option 7: NR radio + 5GC as secondary, LTE as primary (NE-DC)
+Option 4: NR as master + LTE as secondary (NR-DC), 5GC
+
+4. MIGRATION PATH (Typical Operator Journey)
+
+Phase 1 (Year 1-2): Deploy NSA (Option 3x) for coverage and throughput
+  * Use existing 4G spectrum + new 3.5GHz NR
+  * Focus: eMBB, smartphone use cases
+
+Phase 2 (Year 2-4): Parallel SA deployment
+  * Build 5GC alongside EPC
+  * Enable SA for enterprise/private networks first
+
+Phase 3 (Year 4+): Full SA nationwide
+  * Phase out EPC (LTE anchor remains for coverage)
+  * Enable URLLC, slicing, V2X at scale
+
+5. UE REQUIREMENTS
+
+NSA UEs: Cat-M1/M2, NR SA-capable, dual connectivity
+SA UEs: Must support N1 interface (NAS 5G), 5G USIM
+Standalone-only UEs: Cannot fallback to LTE (coverage risk)
+
+6. SPECTRUM STRATEGY
+NSA: Anchor in 1.8/2.1/2.6GHz LTE + NR at 3.5GHz
+SA mid-band: 3.4-3.8GHz primary 5G band (globally)
+SA mmWave: 26/28GHz for dense urban hotspots
+SA low-band: 700/900MHz for rural/indoor coverage

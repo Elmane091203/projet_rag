@@ -1,0 +1,79 @@
+TITLE: 5G Handover Procedures — Intra/Inter gNB, Inter-AMF, Inter-PLMN
+SOURCE: 3GPP TS 38.300, TS 23.502
+DOMAIN: 5G Mobility Management
+════════════════════════════════════════════════════════════════
+
+1. HANDOVER OVERVIEW
+
+Handover (HO) in 5G NR ensures service continuity as UE moves between cells.
+Two main categories:
+A) Intra-5GS: within the same 5GC
+B) Inter-system: 5G ↔ LTE (EPS Fallback, SRVCC)
+
+5G HO Triggers:
+  * A3 event: neighbor cell RSRP/RSRQ exceeds serving by offset
+  * A5 event: serving below threshold1 AND neighbor above threshold2
+  * B1 event: inter-RAT neighbor above threshold
+  * Time-to-Trigger (TTR): 40-5120ms to avoid ping-pong
+
+2. XN-BASED HANDOVER (Intra-AMF, preferred)
+
+Precondition: Xn interface exists between source and target gNB.
+
+Step 1 — Preparation:
+  * UE sends Measurement Report → Source gNB triggers HO
+  * Source gNB → Target gNB: Xn HO Request (UE context, QoS, security)
+  * Target gNB allocates resources → Xn HO Request Acknowledge (C-RNTI)
+
+Step 2 — Execution:
+  * Source gNB → UE: RRC Reconfiguration (target cell config, random access params)
+  * UE performs RA in target cell → RRC Reconfiguration Complete
+  * Target gNB → Source gNB: SN Status Transfer (PDCP SN, HFN)
+  * Source gNB forwards buffered DL data to Target gNB via Xn
+
+Step 3 — Completion:
+  * Target gNB → AMF: N2 Path Switch Request (new gNB-specific TEID)
+  * AMF → SMF → UPF: path update, new N3 tunnel established
+  * AMF → Target gNB: Path Switch Acknowledge
+  * Target gNB → Source gNB: UE Context Release
+
+HO Interruption Time: <0ms (data forwarded via Xn)
+Typical HO execution: 10-50ms total
+
+3. N2-BASED HANDOVER (Inter-AMF or No Xn)
+
+Used when: no Xn interface, or target belongs to different AMF.
+
+Step 1 — Preparation:
+  * Source gNB → Source AMF: Handover Required (N2 NGAP)
+  * Source AMF → Target AMF: Namf_Communication_CreateUEContext
+  * Target AMF → Target gNB: Handover Request (NGAP)
+  * Target gNB → Target AMF: HO Request Acknowledge
+  * Target AMF → Source AMF: UE Context Create Response
+  * Source AMF → Source gNB: Handover Command (NGAP) → forwarded to UE
+
+Step 2 — Execution: UE random access in target cell
+
+Step 3 — Completion:
+  * Target gNB → Target AMF: HO Notify
+  * N2 Release: source path torn down
+  * UPF path switch: N4 update to target gNB N3 TEID
+
+4. CONDITIONAL HANDOVER (CHO) — Release 16
+
+UE stores HO configuration for multiple candidate cells.
+Executes HO autonomously when trigger condition met (no network roundtrip).
+Reduces HO failure rate in high-speed scenarios.
+
+5. DUAL ACTIVE PROTOCOL STACK (DAPS) — Release 16
+
+Maintains connection to both source and target during execution.
+Zero-interruption handover (0ms data interruption).
+Requires UE to decode two cells simultaneously.
+
+6. LTE ↔ NR HANDOVER (EPS Fallback)
+
+When 5G coverage unavailable, VoNR calls fall back to VoLTE:
+  * AMF triggers handover to EPC (N26 interface or implicit)
+  * IMS session continues on LTE
+  * Reconnects to 5G when coverage restored

@@ -1,0 +1,52 @@
+TITLE: 5G System Architecture Overview
+SOURCE: expert
+DOMAIN: 5G Architecture
+
+1. INTRODUCTION
+
+The 5G system (5GS) as defined by 3GPP Release 15 and beyond represents a fundamental
+rethinking of mobile network architecture. Unlike previous generations, 5G separates
+the control plane from the user plane completely, introduces a service-based architecture
+(SBA), and enables network slicing at scale.
+
+2. KEY ARCHITECTURAL PRINCIPLES
+
+Cloud-native design: All Network Functions (NFs) are designed as microservices,
+containerized and orchestrated via Kubernetes-based platforms (e.g., OpenShift).
+Stateless NFs with external state storage via UDR (Unified Data Repository).
+
+Service-Based Architecture (SBA): NFs expose RESTful APIs (HTTP/2, JSON/CBOR).
+Each NF registers with NRF and discovers peers through it using OAuth 2.0 tokens.
+This replaces point-to-point interfaces of 4G EPC.
+
+Control/User Plane Separation (CUPS): SMF controls UPF via N4 (PFCP). UPF can
+be deployed at the edge independently of SMF location, enabling MEC integration.
+
+3. NETWORK FUNCTIONS SUMMARY
+
+AMF: Registration, mobility, authentication coordination, NAS termination.
+SMF: Session lifecycle, IP allocation, QoS enforcement, UPF selection/control.
+UPF: Packet forwarding, QoS marking, usage reporting, buffering.
+PCF: Policy rules for sessions (PCC rules) and access (AM policies).
+UDM/UDR: Subscriber data management and storage.
+AUSF: Authentication server executing 5G-AKA and EAP-AKA'.
+NRF: NF registration and service discovery.
+NSSF: Network slice selection based on NSSAI.
+NEF: Northbound API exposure for external applications.
+NWDAF: Analytics function for AI/ML-driven optimization.
+
+4. INTERFACES
+
+N1: NAS between UE and AMF (over NR RRC).
+N2: NGAP between gNB and AMF (control).
+N3: GTP-U between gNB and UPF (user data).
+N4: PFCP between SMF and UPF.
+N6: Between UPF and Data Network (Internet/IMS).
+Xn: Between gNBs for handover and dual connectivity.
+
+5. DEPLOYMENT OPTIONS (3GPP TR 38.801)
+
+Option 3/3a/3x (NSA EN-DC): NR secondary, EPC anchor — fastest to deploy.
+Option 2 (SA): NR + 5GC — full 5G feature set.
+Option 4/7: LTE secondary with NR primary and 5GC.
+Most operators start with Option 3x and migrate to Option 2.

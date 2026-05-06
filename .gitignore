@@ -1,0 +1,105 @@
+# ── Environnement virtuel ─────────────────────────────────────
+.venv/
+venv/
+env/
+ENV/
+.env
+# garder le template
+!.env.example
+
+# ── Python ────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyo
+*.pyd
+.Python
+*.egg
+*.egg-info/
+dist/
+build/
+eggs/
+parts/
+var/
+sdist/
+develop-eggs/
+.installed.cfg
+lib/
+lib64/
+wheels/
+
+# ── Jupyter ───────────────────────────────────────────────────
+.ipynb_checkpoints/
+*.ipynb
+
+# ── Modèles et poids (fichiers lourds) ────────────────────────
+models/base/
+models/finetuned/
+*.bin
+*.pt
+*.pth
+*.safetensors
+*.ckpt
+*.gguf
+*.ggml
+*.q4_0
+*.q8_0
+
+# ── Index vectoriels (régénérables) ───────────────────────────
+embeddings/faiss_index/
+embeddings/chroma_db/
+
+# ── Cache HuggingFace ─────────────────────────────────────────
+.cache/
+~/.cache/huggingface/
+
+# ── Données traitées (régénérables via chunker.py) ────────────
+data/processed/
+
+# ── Dataset fine-tuning (régénérable) ────────────────────────
+data/finetuning_dataset.json
+
+# ── Résultats d'évaluation (optionnel — à conserver si voulu) ─
+# evaluation/results/
+
+# ── Logs d'entraînement ───────────────────────────────────────
+runs/
+wandb/
+mlruns/
+lightning_logs/
+tensorboard_logs/
+*.log
+trainer_state.json
+training_args.bin
+checkpoint-*/
+optimizer.pt
+scheduler.pt
+
+# ── IDE ───────────────────────────────────────────────────────
+.vscode/
+.idea/
+*.swp
+*.swo
+.project
+.pydevproject
+
+# ── OS ────────────────────────────────────────────────────────
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+desktop.ini
+
+# ── Divers ────────────────────────────────────────────────────
+*.tmp
+*.bak
+*.orig
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+htmlcov/
+.coverage
+coverage.xml

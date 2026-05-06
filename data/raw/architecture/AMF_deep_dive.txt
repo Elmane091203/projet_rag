@@ -1,0 +1,59 @@
+TITLE: AMF — Access and Mobility Management Function: Technical Deep Dive
+SOURCE: 3GPP TS 23.501, TS 23.502, TS 29.518
+DOMAIN: 5G Core Network Functions
+════════════════════════════════════════════════════════════════
+
+1. ROLE AND RESPONSIBILITIES
+
+The AMF is the primary control plane node that UEs interact with. It is responsible for:
+a) UE Registration Management: initial registration, mobility registration,
+   periodic registration, deregistration
+b) Connection Management: CM-IDLE ↔ CM-CONNECTED state transitions
+c) Reachability Management: paging in CM-IDLE, downlink data notification
+d) Mobility Management: handovers, tracking area management, location tracking
+e) Transport of Session Management (SM) messages between UE and SMF
+f) Security Anchor Function (SEAF): derives KSEAF from AUSF
+
+2. UE STATES
+
+CM-IDLE: UE has no NAS signaling connection. AMF knows UE's tracking area.
+         AMF triggers paging when DL data arrives.
+CM-CONNECTED: Active NAS connection. AMF knows exact cell.
+
+RM-REGISTERED: UE registered and reachable.
+RM-DEREGISTERED: UE not registered (power-off or explicit deregistration).
+
+3. REGISTRATION PROCEDURE (Simplified)
+
+Step 1: UE sends Registration Request (NAS) containing SUCI or 5G-GUTI,
+        Requested NSSAI, UE capabilities, TAI.
+Step 2: gNB selects AMF via N2 NGAP Initial UE Message.
+Step 3: AMF invokes AUSF (Nausf_UEAuthentication) → authentication.
+Step 4: AMF invokes UDM (Nudm_SDM_Get) → subscription data retrieval.
+Step 5: NSSF consulted if slice selection needed.
+Step 6: PCF invoked for AM (Access and Mobility) policy.
+Step 7: AMF sends Registration Accept with 5G-GUTI, TAI list, NSSAI.
+
+4. 5G-GUTI STRUCTURE
+
+5G-GUTI = MCC + MNC + AMF Region ID (8 bits) + AMF Set ID (10 bits)
+          + AMF Pointer (6 bits) + 5G-TMSI (32 bits)
+Total: 80 bits. Refreshed at each registration to prevent tracking.
+
+5. HANDOVER TYPES INVOLVING AMF
+
+Xn-based HO (intra-AMF): gNB-to-gNB direct, AMF not in data path.
+N2-based HO (inter-AMF): AMF-AMF coordination via Namf_Communication.
+Inter-PLMN HO: involves SEPP for security.
+
+6. AMF SCALING AND REDUNDANCY
+
+AMF Set: group of AMFs sharing same AMF Set ID (load sharing).
+AMF Region: geographic grouping of AMF Sets.
+Stateless AMF: UE context stored in UDR/external storage → hot standby.
+
+7. PAGING PROCEDURE
+
+Trigger: UPF receives DL data for UE in CM-IDLE → N4 DDN to SMF → N11 to AMF.
+AMF pages all cells in UE's registered TA list via N2 NGAP Paging message.
+Upon UE response: Service Request procedure → CM-CONNECTED restoration.

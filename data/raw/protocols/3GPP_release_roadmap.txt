@@ -1,0 +1,87 @@
+TITLE: 3GPP Release Roadmap — 5G Feature Evolution (Rel-15 to Rel-18)
+SOURCE: 3GPP Official Documentation, TR 21.915, TR 21.916, TR 21.917
+DOMAIN: 5G Standards Evolution
+════════════════════════════════════════════════════════════════
+
+1. RELEASE 15 (December 2017 Stage 3, June 2018 ASN.1)
+
+"First 5G NR Phase 1"
+Radio: First 5G NR specifications (TS 38.xxx series)
+  - FR1 FDD and TDD, FR2 mmWave specifications
+  - Beamforming, massive MIMO, 256QAM DL
+  - NSA Option 3x (EN-DC, 5G NR + LTE anchor)
+  - SA Option 2 (full 5G standalone)
+
+Core: 5GC architecture defined
+  - Service-Based Architecture (SBA)
+  - Network Slicing (basic), basic eMBB, URLLC, mMTC
+  - 5G security: SUCI, 5G-AKA, EAP-AKA'
+
+2. RELEASE 16 (June 2020)
+
+"5G Phase 2 — Feature Completeness"
+Radio enhancements:
+  - URLLC enhanced (IIoT and URLLC, TS 22.104)
+  - Conditional Handover (CHO) for reliability
+  - NR Unlicensed (NR-U): operation in 5GHz/6GHz bands
+  - V2X (PC5 sidelink): direct UE-to-UE for automotive
+  - IAB (Integrated Access and Backhaul): NR for wireless backhauling
+  - MIMO enhancements (Type II CSI, multi-TRP)
+  - Downlink Multi-TRP transmission diversity
+
+Core/System:
+  - 5G LAN-type service (private networks)
+  - Edge Computing enhancements (LADN)
+  - Network Data Analytics (NWDAF)
+  - Secondary RAT reporting improvements
+
+3. RELEASE 17 (June 2022)
+
+"5G Expansion — New Use Cases"
+Radio:
+  - NR in new bands (52.6-71 GHz: FR2-2)
+  - NR for RedCap (Reduced Capability): IoT, wearables
+  - Coverage enhancements (PUSCH repetitions, MSG3/MSG4 enhancements)
+  - NTN (Non-Terrestrial Networks): satellite NR specification
+  - 1024QAM: higher order modulation for FR1
+  - Multi-SIM enhancements
+
+Positioning:
+  - High-accuracy positioning (<1m for industrial use)
+  - RAT-independent positioning
+
+Core:
+  - Service-based roaming (SBR) model
+  - Enhanced network slicing with admission control
+  - Ambient IoT study (passive IoT)
+
+4. RELEASE 18 (5G-Advanced, 2024)
+
+"5G-Advanced — AI/ML Integration"
+Key themes:
+  - AI/ML for air interface (channel estimation, beam management, CSI feedback)
+  - XR (Extended Reality): AR/VR QoS, split rendering
+  - Sidelink enhancements: relay, URLLC over PC5
+  - Uplink enhancements: coherent JT (Joint Transmission)
+  - Energy Efficiency: power saving, green networks
+  - NTN: LEO/GEO mobility enhancements
+  - RedCap enhancements
+
+5. TOWARDS 6G (IMT-2030)
+
+ITU-R IMT-2030 Framework (2023):
+  Usage scenarios:
+  - Immersive communication (holographic, haptic)
+  - Hyper-reliable and low-latency
+  - Massive communication (>10M devices/km²)
+  - Ubiquitous connectivity (terrestrial + non-terrestrial)
+  - AI and communication integration
+  - Sensing and communication convergence
+
+Key targets vs 5G:
+  Peak rate: 1 Tbps
+  Latency: 0.1ms (air interface)
+  Reliability: 10^-7 (vs 10^-5 for 5G URLLC)
+  Frequency range: up to 300 GHz (THz communications)
+
+3GPP 6G Study expected: 2025-2026 (Release 20+)

@@ -1,0 +1,70 @@
+TITLE: 5G NAS (Non-Access Stratum) Protocol — Registration, Authentication, SM
+SOURCE: 3GPP TS 24.501
+DOMAIN: 5G NAS Protocol
+════════════════════════════════════════════════════════════════
+
+1. NAS OVERVIEW
+
+NAS (Non-Access Stratum) is the highest protocol layer in the radio interface.
+It carries signaling between UE and AMF (Mobility Management) or UE and SMF
+(Session Management, transported by AMF).
+
+NAS message structure:
+  - Extended Protocol Discriminator (EPD): 5GS MM or 5GS SM
+  - Security Header Type: Plain / Integrity Protected / Ciphered
+  - NAS Message Type: specific message identifier
+  - Information Elements (IEs): TLV encoded
+
+5G NAS security:
+  Integrity: 128-NIA1 (SNOW), 128-NIA2 (AES-CMAC), 128-NIA3 (ZUC-EIA3)
+  Ciphering: 128-NEA1 (SNOW), 128-NEA2 (AES-CTR), 128-NEA3 (ZUC-EEA3)
+  Keys: KNASint, KNASenc derived from KAMF
+
+2. REGISTRATION TYPES
+
+Initial Registration: First access in RM-DEREGISTERED state
+Mobility Registration Update: UE moves to new Tracking Area
+Periodic Registration Update: Keep-alive (T3512 timer expiry, default 54 min)
+Emergency Registration: Access without valid subscription
+
+3. REGISTRATION PROCEDURE DETAIL
+
+UE → gNB → AMF: Registration Request
+  IEs: SUCI or 5G-GUTI, Registration Type, Last Visited TAI, NSSAI,
+       UE Security Capability, UE Network Capability, PDU Session Status
+
+AMF authentication flow → AMF NAS Security Mode Command (Ciphering/Integrity algos)
+→ UE NAS Security Mode Complete
+AMF → UE: Registration Accept
+  IEs: 5G-GUTI (new), TAI List, Allowed NSSAI, T3512, MICO mode allowed
+
+UE: Registration Complete (acknowledges new GUTI)
+
+4. PDU SESSION MANAGEMENT MESSAGES
+
+PDU Session Establishment Request (UE → AMF → SMF):
+  IEs: PDU Session Type (IPv4/v6/Ethernet), SSC Mode (1/2/3), DNN,
+       SNSSAI, Always-on PDU session requested, SM PDU DN Request Container
+
+PDU Session Establishment Accept (SMF → AMF → UE):
+  IEs: PDU Session Type, IP Address, QoS Rules, QoS Flow Descriptions,
+       Session AMBR, PDU Session ID, S-NSSAI
+
+5. SERVICE REQUEST PROCEDURE
+
+Trigger: UE has UL data to send while in CM-IDLE.
+Steps:
+  1. UE → gNB: RRC Resume Request (if RRC inactive) or Setup
+  2. UE → AMF: Service Request (NAS, includes Security context)
+  3. AMF → gNB: Initial Context Setup (or UE Context Modification)
+  4. PDU session resources re-established
+  5. UE: CM-CONNECTED, UL/DL data flows
+
+Trigger (DL data): AMF pages UE → UE responds with Service Request
+
+6. 5G-SM-INFORMATION IN PDU SESSION
+
+SSC Mode (Session and Service Continuity):
+  SSC Mode 1: IP address preserved, anchor UPF fixed
+  SSC Mode 2: New PDU session established before old is released (different anchor)
+  SSC Mode 3: Old session maintained until new established (MPTCP-like)

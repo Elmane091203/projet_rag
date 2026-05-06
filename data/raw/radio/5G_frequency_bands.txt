@@ -1,0 +1,79 @@
+TITLE: 5G NR Frequency Bands and Spectrum — FR1 and FR2
+SOURCE: 3GPP TS 38.101-1 (FR1), TS 38.101-2 (FR2)
+DOMAIN: 5G Spectrum and Frequency Planning
+════════════════════════════════════════════════════════════════
+
+1. FREQUENCY RANGES
+
+FR1: 410 MHz – 7.125 GHz (sub-6GHz)
+  - Good propagation, building penetration
+  - Suitable for wide-area coverage
+  - Max bandwidth per carrier: 100 MHz
+
+FR2: 24.25 GHz – 52.6 GHz (mmWave)
+  - High bandwidth (up to 400 MHz per carrier)
+  - Short range (100-200m), poor penetration
+  - Line-of-sight or near-LOS required
+  - Ultra-high throughput: >10 Gbps
+
+FR2-2 (Release 17): 52.6 GHz – 71 GHz (upper mmWave)
+
+2. KEY 5G NR BANDS (FR1)
+
+┌──────┬────────────────────────────┬──────────┬──────────────────────┐
+│ Band │ Frequency (MHz)            │ Duplex   │ Region/Use           │
+├──────┼────────────────────────────┼──────────┼──────────────────────┤
+│ n1   │ 1920-1980 / 2110-2170      │ FDD      │ Global (refarmed 3G) │
+│ n3   │ 1710-1785 / 1805-1880      │ FDD      │ Global (1800MHz)     │
+│ n5   │ 824-849 / 869-894          │ FDD      │ Americas 850MHz      │
+│ n7   │ 2500-2570 / 2620-2690      │ FDD      │ Global (2.6GHz)      │
+│ n20  │ 832-862 / 791-821          │ FDD      │ Europe 800MHz        │
+│ n28  │ 703-748 / 758-803          │ FDD      │ Asia-Pacific 700MHz  │
+│ n38  │ 2570-2620                  │ TDD      │ Europe TDD 2.6GHz    │
+│ n41  │ 2496-2690                  │ TDD      │ US, China mid-band   │
+│ n77  │ 3300-4200                  │ TDD      │ Global primary 5G    │
+│ n78  │ 3300-3800                  │ TDD      │ Europe/Asia primary  │
+│ n79  │ 4400-5000                  │ TDD      │ China, Japan         │
+│ n258 │ 24250-27500                │ TDD      │ mmWave 26GHz         │
+└──────┴────────────────────────────┴──────────┴──────────────────────┘
+
+3. BAND n78 (3.5GHz) — PRIMARY GLOBAL 5G BAND
+
+Frequency: 3300-3800 MHz (Europe), 3400-3600 MHz (most deployments)
+Bandwidth: up to 100 MHz per operator
+TDD frame structure: flexible (e.g., 7:2:1 DL:special:UL slots)
+Massive MIMO: 64T64R standard
+
+Advantages:
+  ✔ Good balance of coverage and capacity
+  ✔ 100 MHz per operator available in most markets
+  ✔ Mature ecosystem (large variety of UEs)
+  ✔ Massive MIMO economical at 3.5GHz
+
+Coverage vs LTE 1800MHz: approximately 30-50% cell range reduction
+Required densification: additional small cells in indoor/dense urban
+
+4. MMWAVE BANDS (FR2)
+
+n257 (US): 27.5-28.35 GHz → Fixed Wireless Access, stadium, transport hubs
+n258 (Global): 24.25-27.5 GHz → Urban hotspots, enterprise indoor
+n260 (US): 37-40 GHz
+n261 (US): 27.5-28.35 GHz
+
+mmWave deployment model:
+  Outdoor: lamp post-mounted nodes, 50-150m spacing
+  Indoor: ceiling-mounted access points, ~20m spacing
+  O2I (Outdoor to Indoor): challenging (wall loss 20-30 dB at 28GHz)
+
+5. SPECTRUM SHARING
+
+Dynamic Spectrum Sharing (DSS): LTE and NR share same carrier
+  - Avoids need to reframe LTE spectrum immediately
+  - NR RBs allocated dynamically, LTE occupies remainder
+  - Lower NR throughput vs dedicated spectrum
+  - Used for early 5G coverage rollout on 2.1GHz etc.
+
+Unlicensed NR (NR-U, Release 16):
+  - NR in 5GHz, 6GHz unlicensed bands
+  - LBT (Listen Before Talk) required
+  - Complements licensed NR (LAA-like for 5G)

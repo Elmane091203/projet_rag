@@ -1,0 +1,77 @@
+TITLE: 5G NR Channel Coding, Modulation and Link Adaptation
+SOURCE: 3GPP TS 38.212, TS 38.214
+DOMAIN: 5G Physical Layer — Coding and Modulation
+════════════════════════════════════════════════════════════════
+
+1. CHANNEL CODING IN 5G NR
+
+5G NR uses two types of error correcting codes, replacing LTE's Turbo codes:
+
+1.1 LDPC (Low-Density Parity-Check) — Data Channels
+  Used for: PDSCH (DL data), PUSCH (UL data)
+  Properties:
+    - Near Shannon limit performance for large block sizes
+    - Excellent throughput at high SNR
+    - Efficient hardware implementation (pipelined decoding)
+    - Two base graphs: BG1 (large blocks, ≥3840 bits), BG2 (small blocks)
+    - Rate matching via puncturing/shortening/repetition
+    - Incremental Redundancy HARQ: each retransmission adds new parity bits
+
+1.2 Polar Codes — Control Channels
+  Used for: PDCCH (DL control), PUCCH (UL control), PBCH (broadcast)
+  Properties:
+    - Theoretically optimal for short block lengths
+    - Proven to achieve channel capacity with successive cancellation decoding
+    - SCL (Successive Cancellation List) decoding with CRC: practical performance
+    - List size L=8 with 24-bit CRC gives excellent BLER vs complexity tradeoff
+
+2. MODULATION SCHEMES
+
+┌──────────────┬──────────┬────────────────────────────────────────┐
+│ Modulation   │ Bits/sym │ Use case                               │
+├──────────────┼──────────┼────────────────────────────────────────┤
+│ BPSK (π/2)   │ 1        │ Very low SNR, reference signals        │
+│ QPSK         │ 2        │ Coverage edge, PBCH/PDCCH              │
+│ 16QAM        │ 4        │ Medium SNR, cell edge data             │
+│ 64QAM        │ 6        │ Good SNR, standard data                │
+│ 256QAM       │ 8        │ High SNR, peak throughput (Release 15) │
+│ 1024QAM      │ 10       │ Very high SNR, FR1 (Release 17)        │
+└──────────────┴──────────┴────────────────────────────────────────┘
+
+3. LINK ADAPTATION (AMC — Adaptive Modulation and Coding)
+
+Process:
+  1. UE measures CQI (Channel Quality Indicator) based on CSI-RS or DMRS
+  2. UE reports CQI (0-15 scale) to gNB → indicates sustainable MCS
+  3. gNB schedules UE with MCS (Modulation and Coding Scheme) from CQI
+  4. HARQ feedback: ACK/NACK → outer loop adjustment
+  5. Outer Loop Link Adaptation (OLLA): adjusts CQI offset to meet 10% BLER target
+
+MCS Table (3GPP 38.214, Table 5.1.3.1-1):
+  MCS 0: QPSK, R=120/1024 → low throughput, robust
+  MCS 16: 64QAM, R=666/1024 → medium-high
+  MCS 27: 256QAM, R=948/1024 → maximum (spectral efficiency ~7.4 bps/Hz)
+
+4. HARQ (Hybrid ARQ)
+
+Combines FEC (Forward Error Correction) and ARQ (Automatic Repeat reQuest).
+Process time (Round Trip Time): minimum 8 slots (μ=1, 30kHz SCS)
+  → ~4ms minimum HARQ RTT
+
+HARQ types:
+  Chase Combining (CC): repeat identical coded bits
+  Incremental Redundancy (IR): transmit different redundancy versions (RV0→1→2→3)
+  IR provides ~2-3 dB gain over CC at same code rate
+
+Max HARQ retransmissions: configurable (typically 4)
+HARQ processes: up to 16 parallel (allows pipelining, avoids stall)
+
+5. CARRIER AGGREGATION (CA)
+
+Combine up to 16 Component Carriers (CCs) for peak throughput.
+Intra-band contiguous CA: adjacent carriers in same band
+Intra-band non-contiguous: gaps between carriers in same band
+Inter-band CA: different frequency bands simultaneously (e.g., n78 + n1)
+
+Most common commercial: 2CC inter-band (3.5GHz + 1.8GHz)
+  → Near-doubles user throughput in mid-band deployments

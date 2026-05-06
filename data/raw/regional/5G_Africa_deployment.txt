@@ -1,0 +1,92 @@
+TITLE: 5G Deployment in Africa — Status, Challenges and Opportunities
+SOURCE: GSMA Mobile Economy Sub-Saharan Africa 2023, ITU Africa Reports
+DOMAIN: 5G Africa Telecommunications
+════════════════════════════════════════════════════════════════
+
+1. 5G STATUS IN AFRICA (2024)
+
+5G launched countries in Africa:
+  - South Africa: First sub-Saharan 5G (2020), MTN and Vodacom
+  - Nigeria: 5G launch (2022), MTN Nigeria, Airtel
+  - Kenya: Safaricom 5G (2022), major cities
+  - Ethiopia: Ethio Telecom (2023)
+  - Morocco: 5G auction planned 2024
+  - Senegal: 5G roadmap planned, currently 4G LTE advanced
+
+Mobile Technology Mix in Sub-Saharan Africa (2023):
+  4G: 30% connections
+  3G: 40% connections
+  2G: 25% connections
+  5G: <1% connections
+  Projected 5G: 5-10% by 2030 (GSMA)
+
+2. FREQUENCY SPECTRUM IN AFRICA
+
+3.5 GHz availability: variable by country
+  - Some countries: military/satellite incumbents need clearing
+  - Digital dividend (700/800 MHz): key for 4G/5G rural coverage
+  - 26 GHz mmWave: limited initial deployment
+
+Sub-Saharan Africa spectrum challenges:
+  - Limited 3.5GHz cleared (military radar in some countries)
+  - 2.6 GHz TDD: widely licensed (LTE, evolving to 5G NR)
+  - 700 MHz: key for rural coverage, analog TV switchoff ongoing
+
+3. INFRASTRUCTURE CHALLENGES
+
+Power Infrastructure:
+  - Frequent power outages: base stations need diesel generators
+  - 5G consumes 3× more power than 4G per site
+  - Renewable energy (solar + battery): emerging solution
+  - TCO impact: energy is 30-40% of OPEX in Africa
+
+Fiber Backhaul:
+  - Limited fiber penetration inland
+  - Coastal submarine cables: good international connectivity
+  - Last-mile: microwave/satellite backhaul dominates
+  - 5G NR IAB (Integrated Access and Backhaul): promising for densification
+
+Handset Affordability:
+  - 5G smartphone prices: $200-500 (barrier for mass market)
+  - 4G devices: mainstream at $50-100
+  - 5G mass market Africa: expected 2027-2030
+
+4. SENEGAL TELECOMMUNICATIONS CONTEXT
+
+Operators:
+  - Orange Sénégal (Sonatel): market leader, ~55% market share
+  - Free Sénégal (Expresso): second operator
+  - Togocom: regional presence
+
+Current Networks (2024):
+  - 4G LTE: available in Dakar and major cities
+  - 3G: widespread coverage
+  - 2G (GSM): rural coverage backbone
+
+5G Roadmap:
+  - ARTP (Autorité de Régulation des Télécommunications) spectrum study
+  - 5G expected: 2025-2027 initial deployment
+  - Focus: Dakar, Saint-Louis, Thiès first
+  - Initial use case: eMBB (enhanced broadband for urban users)
+
+Digital Economy Impact:
+  - 5G + edge computing: support fintech (wave, orange money at scale)
+  - Smart port (Port de Dakar): IoT sensors, 5G private network potential
+  - Smart agriculture: NB-IoT for precision farming (groundnut basin)
+
+5. BUSINESS MODELS FOR 5G AFRICA
+
+B2C (Consumer):
+  - Fixed Wireless Access (FWA): replace fixed broadband, common in Africa
+  - 5G smartphone: early adopters in urban centers
+
+B2B (Enterprise):
+  - Mining: Zambia, DRC — private 5G for mine automation
+  - Ports and logistics: smart container tracking
+  - Healthcare: telemedicine over 5G
+  - Agriculture: precision farming with drones + 5G backhaul
+
+Operator Revenue Strategy:
+  - 5G: 10-15% premium on data packages
+  - Enterprise slices: MNO-as-a-Service model
+  - MVNO hosting on 5G slices
